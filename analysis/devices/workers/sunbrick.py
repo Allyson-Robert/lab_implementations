@@ -1,12 +1,12 @@
 from analysis.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
-from analysis.device.workers.device_worker import DeviceWorkerCore
-from analysis.plotter.scatter_data_plotter import ScatterDataPlotter
+from analysis.devices.workers.device_worker import DeviceWorkerCore
+from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
 
 
 class Sunbrick(DeviceWorkerCore):
     """
-         Implements the plotting function for the Sunbrick device.
+         Implements the plotting function for the Sunbrick devices.
          Relevant data types and processors are IVData and IVScatterDataProcessor.
     """
     def __init__(self, device, fileset, plot_type, legend, options):

@@ -1,63 +1,64 @@
 from analysis.data.data_processors.data_processors import DataProcessor
-from utils.plot_preppers.surface_prepper import surface_prepper
+from utils.plot_preppers.heatmap_prepper import heatmap_prepper, add_profiles
 from utils.plot_preppers.export_to_svg import get_svg_config
-from analysis.plotter.plotter import Plotter
+from analysis.plotters.plotter import Plotter
 import plotly.graph_objects as go
 
 
-class SurfacePlotter(Plotter):
+class HeatmapPlotter(Plotter):
     def __init__(self, title):
-        self.zrange = None
         self.color = None
+        self.zauto = None
+        self.zrange = None
+
         self.title = title
+        self.image_processor = None
         self.fig = go.Figure()
 
-        self.data_processors = None
-
     def ready_plot(self, processor: DataProcessor, legend_title: str):
-        self.fig = surface_prepper(self.fig) # Currently this does nothing
+        self.fig = heatmap_prepper(self.fig)
         self.fig.update_layout(
             title={'text': self.title},
             legend_title=legend_title,
         )
         if len(processor) == 1:
-            self.data_processors = processor
+            self.image_processor = processor
         else:
             raise ValueError("Too many images requested")
 
-    def set_options(self, zrange: list = None, color: str = 'turbid'):
+    def set_options(self, zrange: list = None, color: str = 'turbid', profiles: bool = None):
         # Set range
         if zrange is None:
-            self.zrange = [min(self.z), max(self.z)]
+            self.zrange = [0, 0]
+            self.zauto = True
         else:
             self.zrange = zrange
+            self.zauto = False
 
         # Set colour
         self.color = color
 
-    def draw_plot(self):
-        # Get only processor
-        key = list(self.data_processors.keys())[0]
-        processor = self.data_processors[key]
+        # Add profiles if requested
+        if profiles:
+            add_profiles(self.fig)
 
-        # Generate image as heatmap including the colorscale
+    def draw_plot(self):
+        key = list(self.image_processor.keys())[0]
+        processor = self.image_processor[key]
+        self.fig.update_layout(yaxis_title=processor.get_units("y_axis"))
         self.fig.add_trace(
-            go.Surface(
+            go.Heatmap(
                 x=processor.get_data("x_axis"),
                 y=processor.get_data("y_axis"),
                 z=processor.get_data("current"),
-                cmin=self.zrange[0],
-                cmax=self.zrange[1],
-                colorscale=self.color,
+                zauto=self.zauto,
+                zmin=self.zrange[0],
+                zmax=self.zrange[1],
+                colorscale="turbid",
                 reversescale=True,
                 colorbar=dict(title=processor.get_units("current")),
+                # hovertemplate won't work with units as currently defined
                 hovertemplate='x (mm): %{x}<br>y (mm): %{y}<br>I (A): %{z}<extra></extra>'
             )
-        )
-
-        self.fig.update_layout(
-            scene=dict(
-                zaxis=dict(range=self.zrange),
-            ),
         )
         self.fig.show(config=get_svg_config())
