@@ -1,5 +1,5 @@
 from analysis.data.data_processors.data_processors import DataProcessorCore
-from analysis.data.datatypes.scatter_data.iv_scatter import IVData
+from analysis.data.data_types.scatter_data.iv_scatter import IVData
 import utils.calc.iv_calc as iv_calc
 from utils.errors.errors import VocNotFoundError, IscNotFoundError, ObservableNotComputableError
 

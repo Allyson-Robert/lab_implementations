@@ -1,5 +1,5 @@
 from analysis.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
-from analysis.data.datatypes.scatter_data.iv_scatter import IVData
+from analysis.data.data_types.scatter_data.iv_scatter import IVData
 from analysis.device.workers.device_worker import DeviceWorkerCore
 from analysis.plotter.scatter_data_plotter import ScatterDataPlotter
 

@@ -1,5 +1,5 @@
 from analysis.data.data_processors.data_processors import DataProcessorCore
-from analysis.data.datatypes.scatter_data.absorbance_scatter import AbsorbanceData
+from analysis.data.data_types.scatter_data.absorbance_scatter import AbsorbanceData
 from utils.errors.errors import ObservableNotComputableError
 
 

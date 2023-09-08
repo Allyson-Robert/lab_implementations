@@ -1,6 +1,6 @@
 from analysis.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
 from analysis.data.data_processors.data_processors import DataProcessor
-from analysis.data.datatypes.scatter_data.iv_scatter import IVData
+from analysis.data.data_types.scatter_data.iv_scatter import IVData
 from utils.errors.errors import ObservableNotComputableError
 from datetime import datetime
 
