@@ -1,6 +1,6 @@
 from analysis.data.data_processors.scatter_data.scatter_data_processor import ScatterDataProcessor
 from analysis.data.datatypes.scatter_data.generic_scatter import GenericScatterData
-from analysis.device.device_worker import DeviceWorkerCore
+from analysis.device.workers.device_worker import DeviceWorkerCore
 from analysis import plotter as plt
 
 

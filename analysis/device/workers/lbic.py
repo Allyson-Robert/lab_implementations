@@ -1,5 +1,5 @@
 from analysis.data.data_processors.lbic_image_processor import LBICImageProcessor
-from analysis.device.device_worker import DeviceWorkerCore
+from analysis.device.workers.device_worker import DeviceWorkerCore
 from analysis.data.datatypes.lbic_image import LBICImage
 from analysis import plotter as plt
 

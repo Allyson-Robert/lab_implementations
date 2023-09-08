@@ -1,4 +1,4 @@
-from analysis.device.device_worker import DeviceWorkerCore
+from analysis.device.workers.device_worker import DeviceWorkerCore
 from analysis.plotter.scatter_data_plotter import ScatterDataPlotter
 from analysis.data.datatypes.pds_data import PDSData
 from analysis.data.data_processors.pds_data_processor import PDSDataProcessor

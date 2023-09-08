@@ -1,6 +1,6 @@
 from analysis.data.data_processors.scatter_data.fluorescence_data_processor import FluorescenceScatterDataProcessor
 from analysis.data.datatypes.scatter_data.fluorescence_scatter import FluorescenceData
-from analysis.device.device_worker import DeviceWorkerCore
+from analysis.device.workers.device_worker import DeviceWorkerCore
 from analysis.plotter.scatter_data_plotter import ScatterDataPlotter
 
 
