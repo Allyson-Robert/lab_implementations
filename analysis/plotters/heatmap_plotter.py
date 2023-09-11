@@ -15,17 +15,18 @@ class HeatmapPlotter(Plotter):
         self.image_processor = None
         self.fig = go.Figure()
 
-    def ready_plot(self, processor: DataProcessor, legend_title: str):
+    def ready_plot(self, processor: DataProcessor, options: str):
         self.fig = heatmap_prepper(self.fig)
         self.fig.update_layout(
             title={'text': self.title},
-            legend_title=legend_title,
+            legend_title=options["legend_title"],
         )
         if len(processor) == 1:
             self.image_processor = processor
         else:
             raise ValueError("Too many images requested")
 
+    # FIXME: Make part of ready_plot
     def set_options(self, zrange: list = None, color: str = 'turbid', profiles: bool = None):
         # Set range
         if zrange is None:

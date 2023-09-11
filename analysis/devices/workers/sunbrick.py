@@ -9,38 +9,40 @@ class Sunbrick(DeviceWorkerCore):
          Implements the plotting function for the Sunbrick devices.
          Relevant data types and processors are IVData and IVScatterDataProcessor.
     """
-    def __init__(self, device, fileset, plot_type, legend, options):
-        super().__init__(device, fileset, plot_type, legend)
+    def __init__(self, device, fileset, plot_type, options):
+        super().__init__(device, fileset, plot_type)
 
         self.presentation = None
         self.time_evolved = None
+        self.legend_title = None
         self.options = options
         self.set_data_type(IVData)
         self.set_processor_type(IVScatterDataProcessor)
 
-    def set_options(self, presentation: bool, time_evolved: bool, *args, **kwargs):
+    def set_options(self, presentation: bool, time_evolved: bool, legend_title: str, *args, **kwargs):
         self.presentation = presentation
         self.time_evolved = time_evolved
+        self.legend_title = legend_title
 
-    def plot_fulliv(self, title, legend):
+    def plot_fulliv(self, title):
         plotter = ScatterDataPlotter(title, "voltage", "current")
-        self._scatter_plot(plotter, legend)
+        self._scatter_plot(plotter)
 
-    def plot_iv(self, title, legend):
+    def plot_iv(self, title):
         plotter = ScatterDataPlotter(title, "forward_voltage", "forward_current")
-        self._scatter_plot(plotter, legend)
+        self._scatter_plot(plotter)
 
-    def plot_fullpv(self, title, legend):
+    def plot_fullpv(self, title):
         plotter = ScatterDataPlotter(title, "voltage", "power")
-        self._scatter_plot(plotter, legend)
+        self._scatter_plot(plotter)
 
-    def plot_pv(self, title, legend):
+    def plot_pv(self, title):
         plotter = ScatterDataPlotter(title, "forward_voltage", "forward_power")
-        self._scatter_plot(plotter, legend)
+        self._scatter_plot(plotter)
 
-    def _scatter_plot(self, plotter: ScatterDataPlotter, legend: str):
-        plotter.ready_plot(self.data_processors, legend)
-        plotter.draw_plot(presentation=self.presentation, time_evolved=self.time_evolved)
+    def _scatter_plot(self, plotter: ScatterDataPlotter):
+        plotter.ready_plot(self.data_processors, self.options)
+        plotter.draw_plot()
 
     def print_parameters(self, *args, **kwargs):
         for lbl in self.data_processors:

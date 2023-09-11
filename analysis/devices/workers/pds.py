@@ -5,22 +5,24 @@ from analysis.data.data_processors.pds_data_processor import PDSDataProcessor
 
 
 class PDS(DeviceWorkerCore):
-    def __init__(self, device, fileset, plot_type, legend, options):
+    def __init__(self, device, fileset, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type, legend)
+        super().__init__(device, fileset, plot_type)
 
         self.normalise = None
+        self.legend_title = None
         self.options = options
         self.set_data_type(PDSData)
         self.set_processor_type(PDSDataProcessor)
 
-    def set_options(self, normalise: bool = None, *args, **kwargs):
+    def set_options(self, legend_title: str, normalise: bool = None, *args, **kwargs):
         self.normalise = normalise
+        self.legend_title = legend_title
 
-    def plot(self, title, legend):
+    def plot(self, title):
         """
         Show the absorbance spectrum
         """
         plotter = ScatterDataPlotter(title, "wavelength", "signal")
-        plotter.ready_plot(self.data_processors, legend)
+        plotter.ready_plot(self.data_processors, self.options)
         plotter.draw_plot()

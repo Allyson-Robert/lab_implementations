@@ -14,17 +14,18 @@ class SurfacePlotter(Plotter):
 
         self.data_processors = None
 
-    def ready_plot(self, processor: DataProcessor, legend_title: str):
+    def ready_plot(self, processor: DataProcessor, options: dict):
         self.fig = surface_prepper(self.fig) # Currently this does nothing
         self.fig.update_layout(
             title={'text': self.title},
-            legend_title=legend_title,
+            legend_title=options["legend_title"],
         )
         if len(processor) == 1:
             self.data_processors = processor
         else:
             raise ValueError("Too many images requested")
 
+    # FIXME: Make part of ready_plot
     def set_options(self, zrange: list = None, color: str = 'turbid'):
         # Set range
         if zrange is None:

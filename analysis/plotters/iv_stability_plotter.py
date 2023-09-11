@@ -14,12 +14,12 @@ class IVStabilityPlotter(Plotter):
         self.fig = None
         self.colours = None
 
-    def ready_plot(self, iv_stability_processors: dict[str, IVStabilityDataProcessor], legend_title: str, colours: dict):
+    def ready_plot(self, iv_stability_processors: dict[str, IVStabilityDataProcessor], options: str, colours: dict):
         self.fig = four_subplots_prepper(subplots_titles=("Short-Circuit Current", "Open Circuit Voltage", "Fill Factor", "Maximum Power"))
 
         self.fig.update_layout(
             title={'text': self.title},
-            legend_title=legend_title,
+            legend_title=options["legend_title"],
         )
         self.iv_stability_processors = iv_stability_processors
 
@@ -34,6 +34,7 @@ class IVStabilityPlotter(Plotter):
             self.colours = colours
         print(self.colours)
 
+    # FIXME: These are options, but also help process the data
     def draw_plot(self, export: bool, relative: bool, log_time: bool, cell_area: float = 0.0):
         # Grab the values for Isc, Voc, FF and eff from the data
         counter = 0

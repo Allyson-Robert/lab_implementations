@@ -6,24 +6,35 @@ from fileset.fileset import Fileset
 
 
 class Stability(DeviceWorkerCore):
-    def __init__(self, device, fileset, plot_type, legend, options):
+    def __init__(self, device, fileset, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type, legend)
+        super().__init__(device, fileset, plot_type)
 
         self.cell_area = None
         self.relative = None
         self.log_time = None
         self.export = None
+        self.legend_title = None
         self.options = options
         self.colours = None
 
         self.iv_stability_processors = None
 
-    def set_options(self, export: bool, log_time: bool, relative: bool, cell_area: float, *args, **kwargs):
+    def set_options(
+            self,
+            export: bool,
+            log_time: bool,
+            relative: bool,
+            cell_area: float,
+            legend_title: str,
+            *args,
+            **kwargs
+    ):
         self.export = export
         self.log_time = log_time
         self.relative = relative
         self.cell_area = cell_area
+        self.legend_title = legend_title
 
     def set_data(self, fileset: Fileset):
         assert fileset.get_structure_type() == "structured"
@@ -53,28 +64,28 @@ class Stability(DeviceWorkerCore):
 
         self.colours = fileset.get_colours()
 
-    def plot_four(self, title, legend):
+    def plot_four(self, title):
         plotter = IVStabilityPlotter(title)
-        plotter.ready_plot(self.iv_stability_processors, legend, colours=self.colours)
+        plotter.ready_plot(self.iv_stability_processors, self.legend_title, colours=self.colours)
         plotter.draw_plot(export=self.export, log_time=self.log_time, relative=self.relative, cell_area=self.cell_area)
 
-    def plot_isc(self, title, legend):
+    def plot_isc(self, title):
         raise NotImplementedError
 
-    def plot_jsc(self, title, legend):
+    def plot_jsc(self, title):
         raise NotImplementedError
 
-    def plot_voc(self, title, legend):
+    def plot_voc(self, title):
         raise NotImplementedError
 
-    def plot_ff(self, title, legend):
+    def plot_ff(self, title):
         raise NotImplementedError
 
-    def plot_mpp(self, title, legend):
+    def plot_mpp(self, title):
         raise NotImplementedError
 
-    def plot_isc_voc_scatter(self, title, legend):
+    def plot_isc_voc_scatter(self, title):
         raise NotImplementedError
 
-    def plot_eff(self, title, legend):
+    def plot_eff(self, title):
         raise NotImplementedError

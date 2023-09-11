@@ -1,14 +1,15 @@
 from analysis.data.data_processors.scatter_data.scatter_data_processor import ScatterDataProcessor
 from analysis.data.data_types.scatter_data.generic_scatter import GenericScatterData
 from analysis.devices.workers.device_worker import DeviceWorkerCore
-from analysis import plotters as plt
+from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
+from analysis.plotters.histogram_plotter import HistogramPlotter
 
 
 class Generic(DeviceWorkerCore):
 
-    def __init__(self, device, fileset, plot_type, legend, options):
+    def __init__(self, device, fileset, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type, legend)
+        super().__init__(device, fileset, plot_type)
 
         self.x_title = None
         self.y_title = None
@@ -24,20 +25,20 @@ class Generic(DeviceWorkerCore):
         self.y_title = y_title
         self.legend_title = legend_title
 
-    def plot(self, title, legend):
+    def plot(self, title):
         """
         Show the scatter plot
         """
-        plotter = plt.ScatterDataPlotter(title, "independent", "dependent")
-        plotter.ready_plot(self.data_processors, self.legend_title)
+        plotter = ScatterDataPlotter(title, "independent", "dependent")
+        plotter.ready_plot(self.data_processors, self.options)
         plotter.set_axes_titles(self.x_title, self.y_title)
         plotter.draw_plot()
 
-    def plot_distribution(self, title, legend):
+    def plot_distribution(self, title):
         """
         Show a histogram
         """
-        plotter = plt.HistogramPlotter(title, "dependent")
-        plotter.ready_plot(self.data_processors, self.legend_title)
+        plotter = HistogramPlotter(title, "dependent")
+        plotter.ready_plot(self.data_processors, self.options)
         plotter.set_axes_titles(self.y_title)
         plotter.draw_plot()
