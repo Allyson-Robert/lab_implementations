@@ -63,11 +63,12 @@ class Stability(DeviceWorkerCore):
             self.progress.emit(int(100*counter/nr_of_files))
 
         self.colours = fileset.get_colours()
+        self.options["colours"] = self.colours
 
     def plot_four(self, title):
         plotter = IVStabilityPlotter(title)
-        plotter.ready_plot(self.iv_stability_processors, self.legend_title, colours=self.colours)
-        plotter.draw_plot(export=self.export, log_time=self.log_time, relative=self.relative, cell_area=self.cell_area)
+        plotter.ready_plot(self.iv_stability_processors, self.options)
+        plotter.draw_plot()
 
     def plot_isc(self, title):
         raise NotImplementedError

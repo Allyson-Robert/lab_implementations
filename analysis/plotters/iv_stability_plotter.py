@@ -9,12 +9,16 @@ from utils.export_to_csv import export_to_csv
 
 class IVStabilityPlotter(Plotter):
     def __init__(self, title):
+        self.log_time = None
+        self.export = None
+        self.relative = None
+        self.cell_area = None
         self.title = title
         self.iv_stability_processors = None
         self.fig = None
         self.colours = None
 
-    def ready_plot(self, iv_stability_processors: dict[str, IVStabilityDataProcessor], options: str, colours: dict):
+    def ready_plot(self, iv_stability_processors: dict[str, IVStabilityDataProcessor], options: dict):
         self.fig = four_subplots_prepper(subplots_titles=("Short-Circuit Current", "Open Circuit Voltage", "Fill Factor", "Maximum Power"))
 
         self.fig.update_layout(
@@ -24,18 +28,22 @@ class IVStabilityPlotter(Plotter):
         self.iv_stability_processors = iv_stability_processors
 
         # Trying to allow the colours to be manually set
-        if colours is None:
+        if options["colours"] is None:
             self.colours = {}
             counter = 0
             for label in self.iv_stability_processors:
                 self.colours[label] = px.colors.qualitative.Plotly[counter % len(px.colors.qualitative.Plotly)]
                 counter += 1
         else:
-            self.colours = colours
-        print(self.colours)
+            self.colours = options["colours"]
+
+        self.cell_area = options["cell_area"]
+        self.relative = options["relative"]
+        self.export = options["export"]
+        self.log_time = options["log_time"]
 
     # FIXME: These are options, but also help process the data
-    def draw_plot(self, export: bool, relative: bool, log_time: bool, cell_area: float = 0.0):
+    def draw_plot(self):
         # Grab the values for Isc, Voc, FF and eff from the data
         counter = 0
         for label in self.iv_stability_processors:
@@ -46,13 +54,13 @@ class IVStabilityPlotter(Plotter):
             max_powers = self.iv_stability_processors[label].get_data('mpp_power')
             times = self.iv_stability_processors[label].get_data('time_differences')
 
-            if cell_area != 0.0:
-                currents = [c / (cell_area / 100) for c in currents]
-                max_powers = [mpp / (cell_area / 100) for mpp in max_powers]
+            if  self.cell_area != 0.0:
+                currents = [c / ( self.cell_area / 100) for c in currents]
+                max_powers = [mpp / ( self.cell_area / 100) for mpp in max_powers]
                 self.fig['layout']['yaxis']['title'] = '$I_{sc} ~(A / cm^2)$'
                 self.fig['layout']['yaxis4']['title'] = '$P_{max} ~(W / cm^2)$'
 
-            if relative:
+            if  self.relative:
                 currents = [c/currents[0] for c in currents]
                 voltages = [v/voltages[0] for v in voltages]
                 fill_factors = [ff/fill_factors[0] for ff in fill_factors]
@@ -109,7 +117,7 @@ class IVStabilityPlotter(Plotter):
                               xaxis=dict(title=dict(standoff=10)),
                               yaxis=dict(title=dict(standoff=10)))
             counter += 1
-            if export:
+            if  self.export:
                 # gui FEATURE REQUEST: Get filename from gui
                 # FEATURE REQUEST: Filename might be useful
                 export_to_csv(
@@ -117,7 +125,7 @@ class IVStabilityPlotter(Plotter):
                     list_of_lists=[times, currents, voltages, fill_factors, max_powers],
                     header=["time (hrs)", "current (A)", "voltage (V)", "Fill factor (a.u.)", "Max power (W)"]
                 )
-            if log_time:
+            if  self.log_time:
                 for i in range(1, 3):
                     for j in range(1, 3):
                         self.fig.update_xaxes(type="log", row=i, col=j)
