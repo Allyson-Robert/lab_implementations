@@ -1,7 +1,7 @@
-from devices.workers.device_worker import DeviceWorkerCore
-from plotters.scatter_data_plotter import ScatterDataPlotter
-from data import PDSData
-from data.data_processors import PDSDataProcessor
+from analysis.devices.workers.device_worker import DeviceWorkerCore
+from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
+from analysis.data.data_types.pds_data import PDSData
+from analysis.data.data_processors.pds_data_processor import PDSDataProcessor
 
 
 class PDS(DeviceWorkerCore):

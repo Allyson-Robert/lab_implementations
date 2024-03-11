@@ -1,4 +1,4 @@
-from data.data_types.data_types import DataCore
+from analysis.data.data_types.data_types import DataCore
 from utils.file_readers.read_csv import read_csv
 import pandas as pd
 

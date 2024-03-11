@@ -1,5 +1,5 @@
-from data.data_types.pds_data import PDSData
-from data.data_processors.data_processors import DataProcessorCore
+from analysis.data.data_types.pds_data import PDSData
+from analysis.data.data_processors.data_processors import DataProcessorCore
 
 
 class PDSDataProcessor(DataProcessorCore):

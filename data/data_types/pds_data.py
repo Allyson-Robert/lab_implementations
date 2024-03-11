@@ -1,4 +1,4 @@
-from data.data_types.data_types import Data
+from analysis.data.data_types.data_types import Data
 from utils.file_readers.read_pds_file import read_pds_file
 
 

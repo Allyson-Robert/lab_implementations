@@ -1,7 +1,7 @@
-from data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
-from data.data_types.scatter_data.iv_scatter import IVData
-from devices.workers.device_worker import DeviceWorkerCore
-from plotters.scatter_data_plotter import ScatterDataPlotter
+from analysis.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
+from analysis.data.data_types.scatter_data.iv_scatter import IVData
+from analysis.devices.workers.device_worker import DeviceWorkerCore
+from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
 
 
 class Sunbrick(DeviceWorkerCore):

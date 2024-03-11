@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
-from data.data_processors import DataProcessor
-
+from analysis.data.data_processors.data_processors import DataProcessor
 
 class Plotter(ABC):
     @abstractmethod

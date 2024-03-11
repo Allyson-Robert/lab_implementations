@@ -1,7 +1,7 @@
-from data.data_processors import AbsorbanceScatterDataProcessor
-from data.data_types.scatter_data.absorbance_scatter import AbsorbanceData
-from devices.workers.device_worker import DeviceWorkerCore
-from plotters.scatter_data_plotter import ScatterDataPlotter
+from analysis.data.data_processors.scatter_data.absorbance_data_processor import AbsorbanceScatterDataProcessor
+from analysis.data.data_types.scatter_data.absorbance_scatter import AbsorbanceData
+from analysis.devices.workers.device_worker import DeviceWorkerCore
+from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
 
 
 class DW2000(DeviceWorkerCore):

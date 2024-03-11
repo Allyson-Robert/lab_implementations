@@ -1,5 +1,5 @@
-from data.data_processors.data_processors import DataProcessorCore
-from data.data_types.scatter_data.fluorescence_scatter import FluorescenceData
+from analysis.data.data_processors.data_processors import DataProcessorCore
+from analysis.data.data_types.scatter_data.fluorescence_scatter import FluorescenceData
 
 
 class FluorescenceScatterDataProcessor(DataProcessorCore):
