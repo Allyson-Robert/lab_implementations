@@ -2,6 +2,7 @@ from analysis.data.data_processors.data_processors import DataProcessorCore
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
 import utils.calc.iv_calc as iv_calc
 from utils.errors.errors import VocNotFoundError, IscNotFoundError, ObservableNotComputableError
+import warnings
 
 
 class IVScatterDataProcessor(DataProcessorCore):
@@ -197,7 +198,7 @@ class IVScatterDataProcessor(DataProcessorCore):
         except ZeroDivisionError:
             raise ObservableNotComputableError("Voc or Isc are too small throwing a div by zero error")
         if ff < 0.0 or 1.0 < ff:
-            raise ObservableNotComputableError(f"Fill factor is {ff} and should be in the [0, 1] interval")
+            warnings.warn(f"Fill factor is {ff} and should be in the [0, 1] interval")
 
         return {"units": "Fill ~factor", "data": ff}
 
