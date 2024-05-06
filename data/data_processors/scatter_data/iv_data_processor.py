@@ -33,6 +33,7 @@ class IVScatterDataProcessor(DataProcessorCore):
             "parameters": self.get_parameters
         }
 
+        # Is filled by parent class function get.data()
         self.processed_data = {}
         for key in self._processing_functions:
             self.processed_data[key] = None
@@ -66,28 +67,32 @@ class IVScatterDataProcessor(DataProcessorCore):
         return {"units": "Power (W)", "data": power}
 
     def get_forward_voltage(self) -> dict:
-        voltage = self.data.get_data("voltage")
-        return {"units": "Voltage (V)", "data": iv_calc.get_forward(voltage)}
+        forward_voltage, reverse_voltage, forward_current, reverse_current = self._split_iv_curve()
+        return {"units": "Voltage (V)", "data": forward_voltage}
 
     def get_forward_current(self) -> dict:
-        current = self.data.get_data("current")
-        return {"units": "Current (A)", "data": iv_calc.get_forward(current)}
+        forward_voltage, reverse_voltage, forward_current, reverse_current = self._split_iv_curve()
+        return {"units": "Current (A)", "data": forward_current}
 
     def get_forward_power(self) -> dict:
-        power = self.get_data("power")
-        return {"units": "Power (W)", "data": iv_calc.get_forward(power)}
+        voltage = self.get_data("forward_voltage")
+        current = self.get_data("forward_current")
+        power = [voltage[i]*current[i] for i in range(len(voltage))]
+        return {"units": "Power (W)", "data": power}
 
     def get_reverse_voltage(self) -> dict:
-        voltage = self.data.get_data("voltage")
-        return {"units": "Voltage (V)", "data": iv_calc.get_reverse(voltage)}
+        forward_voltage, reverse_voltage, forward_current, reverse_current = self._split_iv_curve()
+        return {"units": "Voltage (V)", "data": reverse_voltage}
 
     def get_reverse_current(self) -> dict:
-        current = self.data.get_data("current")
-        return {"units": "Current (A)", "data": iv_calc.get_reverse(current)}
+        forward_voltage, reverse_voltage, forward_current, reverse_current = self._split_iv_curve()
+        return {"units": "Current (A)", "data": reverse_current}
 
     def get_reverse_power(self) -> dict:
-        power = self.get_data("power")
-        return {"units": "Power (W)", "data": iv_calc.get_reverse(power)}
+        voltage = self.get_data("reverse_voltage")
+        current = self.get_data("reverse_current")
+        power = [voltage[i]*current[i] for i in range(len(voltage))]
+        return {"units": "Power (W)", "data": power}
 
     def get_truncated_voltage(self) -> dict:
         isc = self.get_data("isc")
@@ -220,3 +225,9 @@ class IVScatterDataProcessor(DataProcessorCore):
                 "rs": self.get_data("series_resistance")
             }
         }
+
+    def _split_iv_curve(self):
+        voltage = self.data.get_data("voltage")
+        current = self.data.get_data("current")
+
+        return iv_calc.split_forward_reverse(voltage, current)
