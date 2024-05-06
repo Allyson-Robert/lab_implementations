@@ -17,6 +17,15 @@ class DataProcessor(ABC):
 
 
 class DataProcessorCore(DataProcessor):
+    """
+    Default implementation enables calling observables by name. Processing functions should be declared and implemented
+    for each desired derived observable.
+    A processing function should only be responsible for its own observable by returning a dict with two items, the unit
+    and the data itself {"units": str, "data": Any | list}.
+
+    self.get_data will compute the observable just in time, returns the results and keeps them in self.processed_data
+    self.get_units does the same but returns the "units" value rather than the "data" value.
+    """
 
     def __init__(self, data: Data):
         self.data = data
@@ -35,7 +44,9 @@ class DataProcessorCore(DataProcessor):
         # Compute processed data if needed
         elif observable in self._processed_observables:
             if self.processed_data[observable] is None:
+                # Adds the data to the processed_data dict after computing it
                 self.processed_data[observable] = self._processing_functions[observable]()
+            # Simply return if already set
             return self.processed_data[observable]['data']
         else:
             raise ValueError(f"{self.__name__} does not contain {observable} data")
