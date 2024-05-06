@@ -5,7 +5,9 @@ __all__ = [
     "Stability",
     "DW2000",
     "LBIC",
-    "PDS",
+    "IMO_PDS",
+    "IMO_IVL",
+    "IMO_Degradation",
     "PTI",
     "Generic"
 ]
