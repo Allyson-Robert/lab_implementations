@@ -4,7 +4,7 @@ from analysis.data.data_types.pds_data import PDSData
 from analysis.data.data_processors.pds_data_processor import PDSDataProcessor
 
 
-class PDS(DeviceWorkerCore):
+class IMO_PDS(DeviceWorkerCore):
     def __init__(self, device, fileset, plot_type, options):
         # super() delegates method calls to a parent
         super().__init__(device, fileset, plot_type)
