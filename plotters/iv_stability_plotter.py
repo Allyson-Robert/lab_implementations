@@ -54,13 +54,13 @@ class IVStabilityPlotter(Plotter):
             max_powers = self.iv_stability_processors[label].get_data('mpp_power')
             times = self.iv_stability_processors[label].get_data('time_differences')
 
-            if  self.cell_area != 0.0:
+            if self.cell_area != 0.0:
                 currents = [c / ( self.cell_area / 100) for c in currents]
                 max_powers = [mpp / ( self.cell_area / 100) for mpp in max_powers]
                 self.fig['layout']['yaxis']['title'] = '$I_{sc} ~(A / cm^2)$'
                 self.fig['layout']['yaxis4']['title'] = '$P_{max} ~(W / cm^2)$'
 
-            if  self.relative:
+            if self.relative:
                 currents = [c/currents[0] for c in currents]
                 voltages = [v/voltages[0] for v in voltages]
                 fill_factors = [ff/fill_factors[0] for ff in fill_factors]
@@ -125,7 +125,7 @@ class IVStabilityPlotter(Plotter):
                     list_of_lists=[times, currents, voltages, fill_factors, max_powers],
                     header=["time (hrs)", "current (A)", "voltage (V)", "Fill factor (a.u.)", "Max power (W)"]
                 )
-            if  self.log_time:
+            if self.log_time:
                 for i in range(1, 3):
                     for j in range(1, 3):
                         self.fig.update_xaxes(type="log", row=i, col=j)
