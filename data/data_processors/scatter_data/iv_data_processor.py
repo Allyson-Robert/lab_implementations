@@ -47,11 +47,13 @@ class IVScatterDataProcessor(DataProcessorCore):
 
     def validate_observables(self, *args):
         # Checks whether all desired observables can be obtained for this data
-        try:
-            for observable in args:
+        for observable in args:
+            try:
                 self.get_data(observable)
-        except VocNotFoundError:
-            raise ObservableNotComputableError
+            except VocNotFoundError:
+                raise ObservableNotComputableError
+            except ValueError:
+                warnings.warn(f'Observable(s) {observable} could not be computed for file {self.get_data("label")}')
 
     # CHECK: Deprecate?
     def is_illuminated(self):

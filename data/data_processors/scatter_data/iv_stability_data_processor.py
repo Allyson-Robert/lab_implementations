@@ -3,6 +3,7 @@ from analysis.data.data_processors.data_processors import DataProcessor
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
 from utils.errors.errors import ObservableNotComputableError
 from datetime import datetime
+import warnings
 
 
 class IVStabilityDataProcessor(DataProcessor):
@@ -32,6 +33,9 @@ class IVStabilityDataProcessor(DataProcessor):
         for key in self._processing_functions:
             self.processed_data[key] = None
 
+        # Keep track of problematic data
+        self.problematic_processor = []
+
         # Hold devices start time
         self.start_time = start_time
 
@@ -47,6 +51,7 @@ class IVStabilityDataProcessor(DataProcessor):
             except ObservableNotComputableError:
                 # FEATURE REQUEST: Inform user that this processor could not compute one of the observables
                 rejected_processors.append(processor)
+                warnings.warn(f"Rejecting processor {processor.get_data('label')} following ObservableNotComputable error")
 
         for processor in rejected_processors:
             self.processors.remove(processor)
@@ -57,7 +62,10 @@ class IVStabilityDataProcessor(DataProcessor):
         # Compute processed data if needed
         if observable in self.processed_data.keys():
             if self.processed_data[observable] is None:
-                self.processed_data[observable] = self._processing_functions[observable](observable)
+                try:
+                    self.processed_data[observable] = self._processing_functions[observable](observable)
+                except ValueError as ve:
+                    raise ObservableNotComputableError from ve
             return self.processed_data[observable]['data']
         else:
             raise ValueError(f"IVScatterDataProcessor does not contain {observable} data")
@@ -74,9 +82,17 @@ class IVStabilityDataProcessor(DataProcessor):
         measurements = []
         units = ""
         for processor in self.processors:
-            # Ignore data when either Voc or Isc cannot be found
-            measurements.append(processor.get_data(observable))
-            units = processor.get_units(observable)
+            # Ignore processors
+            if processor in self.problematic_processor:
+                continue
+
+            try:
+                measurements.append(processor.get_data(observable))
+                units = processor.get_units(observable)
+            except ObservableNotComputableError:
+                # Flag processor as problematic
+                self.problematic_processor.append(processor)
+                warnings.warn(f'Observable {observable} could not be computed for file {processor.get_data("label")} and processor {processor}')
 
         return {"units": units, "data": measurements}
 
