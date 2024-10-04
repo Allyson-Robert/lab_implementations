@@ -49,6 +49,7 @@ class DataProcessorCore(DataProcessor):
             # Simply return if already set
             return self.processed_data[observable]['data']
         else:
+            # FIXME: Apparently object has no attribute '__name__'. Did you mean: '__ne__'? gets triggered when ValueError is raised
             raise ValueError(f"{self.__name__} does not contain {observable} data")
 
     def get_units(self, observable: str) -> str:
