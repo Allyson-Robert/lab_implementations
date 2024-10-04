@@ -17,7 +17,7 @@ class ScatterDataPlotter(Plotter):
         self.data_processors = None
 
         self.line = None
-        self.colorscale = plotly.colors.get_colorscale("Viridis")
+        self.colorscale = plotly.colors.qualitative.Plotly
         self.titles_set = False
         self.sort_x_array = False
 
