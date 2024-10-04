@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-
+import os
+from utils.custom_datetime import CustomDatetime
 
 # Abstract class for all data types
 class Data(ABC):
@@ -30,6 +31,11 @@ class DataCore(Data):
     @abstractmethod
     def read_file(self, filepath: str) -> None:
         pass
+
+    def _get_datetime_from_filename(self, filepath: str) -> None:
+        datetime = CustomDatetime()
+        filename = os.path.basename(filepath)
+        self.raw_data['datetime'] = {"units": None, "data": datetime.create_datetime_from_string(filename)}
 
     def get_data(self, observable: str):
         if observable in self._allowed_observables:
