@@ -19,6 +19,7 @@ class ScatterDataPlotter(Plotter):
         self.line = None
         self.colorscale = plotly.colors.get_colorscale("Viridis")
         self.titles_set = False
+        self.sort_x_array = False
 
     def ready_plot(self, data_processors: dict[str, DataProcessor], options: dict):
         self.fig = scatter_prepper(self.fig)
@@ -37,6 +38,9 @@ class ScatterDataPlotter(Plotter):
 
         if options["time_evolved"]:
             self.colorscale = plotly.colors.get_colorscale("Magenta")
+
+        if "sort_x_array" in options.keys():
+            self.sort_x_array = True
 
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(
@@ -61,6 +65,14 @@ class ScatterDataPlotter(Plotter):
                 name=scatter.get_data('label'),
                 line=self.line
             ))
+
+            # Update layout to disable sorting if needed
+            if self.sort_x_array:
+                self.fig.update_layout(
+                    xaxis=dict(
+                        range=scatter.get_data("range", *args, **kwargs),
+                    )
+                )
 
         # Grab axis titles from last IVData if they have not yet been externally set
         if not self.titles_set:
