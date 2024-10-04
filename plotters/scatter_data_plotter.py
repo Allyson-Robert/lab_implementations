@@ -50,7 +50,7 @@ class ScatterDataPlotter(Plotter):
         for index, lbl in enumerate(self.data_processors):
             # Set line colour for current line
             if self.line is not None:
-                self.line["color"] = get_colour(self.colorscale, index/len(self.data_processors))
+                self.line["color"] = get_colour(self.colorscale, index, len(self.data_processors))
 
             # Grab and plot data
             scatter = self.data_processors[lbl]
