@@ -38,6 +38,11 @@ class ScatterDataPlotter(Plotter):
 
         if options["time_evolved"]:
             self.colorscale = plotly.colors.get_colorscale("Magenta")
+            self.time_evolved = True
+
+        # Process data if needed
+        if options["normalise"] is not None:
+            self.y_observable = f"{options['normalise']}_normalised"
 
         if "sort_x_array" in options.keys():
             self.sort_x_array = True

@@ -13,7 +13,7 @@
   <property name="windowTitle">
    <string>Form</string>
   </property>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>1</x>
@@ -69,22 +69,17 @@
         </item>
         <item>
          <property name="text">
-          <string>Max</string>
+          <string>max</string>
          </property>
         </item>
         <item>
          <property name="text">
-          <string>Area</string>
+          <string>area</string>
          </property>
         </item>
         <item>
          <property name="text">
-          <string>Value</string>
-         </property>
-        </item>
-        <item>
-         <property name="text">
-          <string>Fixed</string>
+          <string>value</string>
          </property>
         </item>
        </widget>

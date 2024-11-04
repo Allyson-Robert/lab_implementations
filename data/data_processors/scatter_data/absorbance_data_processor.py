@@ -8,6 +8,9 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
         self.data = absorbance_data
 
         self._processing_functions = {
+            "max_normalised": self.max_normalised,
+            "area_normalised": self.area_normalised,
+            "value_normalised": self.value_normalised
         }
 
         self.processed_data = {}
@@ -24,3 +27,22 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
         # FIXME: Catchall try-except
         except:
             raise ObservableNotComputableError
+
+    def max_normalised(self, *args):
+        # Get the highest value and normalise to it
+        absorbance = self.get_data("absorbance")
+        norm = max(absorbance)
+        normalised_absorbance = [value/norm for value in absorbance]
+        return {"units": "Normalised Absorbance (arb. unit)", "data": normalised_absorbance}
+
+    def area_normalised(self, *args):
+        # Shift the whole curve up so it is completely above the x-axis
+        # Compute the area under the curve
+        # Normalise to this area
+        raise NotImplementedError
+
+    def value_normalised(self, *args):
+        # Get wavelength and absorbances
+        # Find nearest wavelength index and get corresponding absorbance
+        # Normalise to this absorbance
+        raise NotImplementedError
