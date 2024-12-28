@@ -5,11 +5,13 @@ import warnings
 
 class FTIRDataProcessor(DataProcessorCore):
     def __init__(self, ftir_data: FTIRData):
+        # I need to call super to call the superclasses initialisation
+        super().__init__(data = FTIRData)
         self.data = ftir_data
 
-        self._processing_functions = {
+        self._processing_functions.update({
             "range": self.find_range,
-        }
+        })
 
         # Is filled by parent class function get.data()
         self.processed_data = {}

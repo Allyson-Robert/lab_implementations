@@ -14,6 +14,7 @@ class FTIR(DeviceWorkerCore):
         self.y_title = None
         self.legend_title = None
         self.options = options
+        self.options["experiment_datetime"] = fileset.get_experiment_date()
         self.data_processors = None
 
         self.set_data_type(FTIRData)
