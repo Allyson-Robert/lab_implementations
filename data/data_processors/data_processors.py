@@ -28,8 +28,11 @@ class DataProcessorCore(DataProcessor):
     """
 
     def __init__(self, data: Data):
+        print("Does this get called?")
         self.data = data
-        self._processing_functions = {}
+        self._processing_functions = {
+            "elapsed_time": self.elapsed_time
+        }
         self.processed_data = {}
         for key in self._processing_functions:
             self.processed_data[key] = None
@@ -45,7 +48,7 @@ class DataProcessorCore(DataProcessor):
         elif observable in self._processed_observables:
             if self.processed_data[observable] is None:
                 # Adds the data to the processed_data dict after computing it
-                self.processed_data[observable] = self._processing_functions[observable]()
+                self.processed_data[observable] = self._processing_functions[observable](*args, **kwargs)
             # Simply return if already set
             return self.processed_data[observable]['data']
         else:
@@ -69,3 +72,9 @@ class DataProcessorCore(DataProcessor):
             This should be implemented by the individual subclasses
         """
         pass
+
+    def elapsed_time(self, *args, **kwargs):
+        # Get a reference timestamp from *args
+        reference_datetime = kwargs["experiment_datetime"]
+        data_datetime = self.get_data("datetime")
+        return {"units": "$Elapsed ~time ~(hrs)$", "data": data_datetime - reference_datetime}

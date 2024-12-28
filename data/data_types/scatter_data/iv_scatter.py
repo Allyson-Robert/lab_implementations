@@ -11,6 +11,7 @@ class IVData(DataCore):
             "label": {"units": "N/A", "data": label},
             "voltage": None,
             "current": None,
+            # TO DO: This should be a responsability of the core but cannot be so as the core does not access the filepath
             "datetime": None,
         }
         self._allowed_observables = self.raw_data.keys()

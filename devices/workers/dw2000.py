@@ -11,6 +11,7 @@ class DW2000(DeviceWorkerCore):
 
         self.presentation = None
         self.options = options
+        self.options["experiment_datetime"] = fileset.get_experiment_date()
         self.legend_title = None
         self.set_data_type(AbsorbanceData)
         self.set_processor_type(AbsorbanceScatterDataProcessor)

@@ -10,12 +10,10 @@ class AbsorbanceData(DataCore):
             "label": {"units": "N/A", "data": label},
             "wavelength": None,
             "absorbance": None,
-            # "datetime": None,
+            # TO DO: This should be a responsability of the core but cannot be so as the core does not access the filepath
+            "datetime": None,
         }
         self._allowed_observables = self.raw_data.keys()
-        # FEATURE REQUEST: Datetime should be added, time resolved measurements will be needed, such as DPBF experiments
-        # self.label_format = "%Y_%m_%d_%H_%M_%S"
-        # self.dt_pattern = '\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}'
 
     def read_file(self, filepath: str):
         if 'xls' in filepath.split('.')[-1]:
@@ -27,10 +25,14 @@ class AbsorbanceData(DataCore):
             x_data = data[0][1:]
             y_data = data[1][1:]
 
-        # If the very first element of the first column is a 0 then there's a headewr t
+        # If the very first element of the first column is a 0 then there's a header
         if x_data[0] == 0:
             x_data = x_data[1:]
             y_data = y_data[1:]
 
         self.raw_data['wavelength'] = {"units": "$Wavelength ~(nm)$", "data": x_data}
-        self.raw_data['absorbance'] = {"units": "$Absorbance ~(a.u.)$", "data": y_data}
+        self.raw_data['absorbance'] = {"units": "$Absorbance ~(arb. units)$", "data": y_data}
+
+        # TO DO: This should be a responsability of the core but cannot be so as the core does not access the filepath
+        if self.raw_data['datetime'] is None:
+            self._get_datetime_from_filename(filepath)

@@ -9,12 +9,15 @@ import plotly.colors
 
 class ScatterDataPlotter(Plotter):
     def __init__(self, title, x_observable: str, y_observable: str):
+        self.time_range = None
         self.title = title
         self.fig = go.Figure()
         self.x_observable = x_observable
         self.y_observable = y_observable
 
         self.data_processors = None
+        self.time_evolved = None
+        self.experiment_time = None
 
         self.line = None
         self.colorscale = plotly.colors.qualitative.Plotly
@@ -36,9 +39,21 @@ class ScatterDataPlotter(Plotter):
         if options["presentation"]:
             self.line["width"] = 5
 
+        # Get the experiment time
+        self.experiment_time = options["experiment_datetime"]
+
         if options["time_evolved"]:
             self.colorscale = plotly.colors.get_colorscale("Magenta")
             self.time_evolved = True
+
+            times = []
+            for index, lbl in enumerate(self.data_processors):
+                # FIXME: I should grab or compute the elapsed time here so I can use it
+
+                # Grab and plot data
+                scatter = self.data_processors[lbl]
+                times.append(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))
+            self.time_range = max(times)
 
         # Process data if needed
         if options["normalise"] is not None:
@@ -63,10 +78,23 @@ class ScatterDataPlotter(Plotter):
 
             # Grab and plot data
             scatter = self.data_processors[lbl]
+
+            # Set line colour for current line sequentially (discrete) or according to time (continuous)
+            if self.line is not None:
+                if self.time_evolved is not None:
+                    value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
+                else:
+                    value = index
+
+                self.line["color"] = get_colour(self.colorscale, value)
+                self.line["colorscale"] = self.colorscale
+            print(self.x_observable, self.y_observable)
             self.fig.add_trace(go.Scatter(
                 x=scatter.get_data(self.x_observable, *args, **kwargs),
                 y=scatter.get_data(self.y_observable, *args, **kwargs),
-                mode='lines',
+                # Set the elapsed time as customdata for the colourbar
+                customdata=[datetime_difference_to_hours(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))],
+                mode='markers+lines',
                 name=scatter.get_data('label'),
                 line=self.line
             ))
@@ -85,4 +113,9 @@ class ScatterDataPlotter(Plotter):
                 scatter.get_units(self.x_observable),
                 scatter.get_units(self.y_observable)
             )
+
+        # Show a colourbar for time evolved data
+        if self.time_evolved:
+            self.fig = show_colourscale(self.colorscale, self.fig)
+
         self.fig.show(config=get_svg_config())
