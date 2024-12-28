@@ -8,7 +8,6 @@ class ScatterDataProcessor(DataProcessorCore):
         super().__init__(scatter_data)
 
     def validate_observables(self, *args):
-        print(*args)
         # Checks whether all desired observables can be obtained for this data
         try:
             for observable in args:

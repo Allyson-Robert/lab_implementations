@@ -1,4 +1,8 @@
+import datetime
+
+from utils.calc.datetime_diiference_to_hours import datetime_difference_to_hours
 from analysis.data.data_processors.data_processors import DataProcessor
+from utils.plot_preppers.show_colourscale import show_colourscale
 from utils.plot_preppers.scatter_prep import scatter_prepper
 from utils.plot_preppers.export_to_svg import get_svg_config
 from analysis.plotters.plotter import Plotter
@@ -19,7 +23,7 @@ class ScatterDataPlotter(Plotter):
         self.time_evolved = None
         self.experiment_time = None
 
-        self.line = None
+        self.line = {"size": 1}
         self.colorscale = plotly.colors.qualitative.Plotly
         self.titles_set = False
         self.sort_x_array = False
@@ -28,14 +32,22 @@ class ScatterDataPlotter(Plotter):
         self.fig = scatter_prepper(self.fig)
         self.fig.update_layout(
             title={'text': self.title},
-            legend_title=options["legend_title"],
         )
+
+        # Add legend if title is specified
+        if options["legend_title"]:
+            self.fig.update_layout(legend_title=options["legend_title"])
+        else:
+            self.fig.update_layout(showlegend=False)
+
+        # Define data processors to use
         self.data_processors = data_processors
 
         # Define line properties
         if options["presentation"] or options["time_evolved"]:
-            self.line = dict()
+            self.line = dict(size = 1)
 
+        # No longer works using the markers
         if options["presentation"]:
             self.line["width"] = 5
 
@@ -43,7 +55,7 @@ class ScatterDataPlotter(Plotter):
         self.experiment_time = options["experiment_datetime"]
 
         if options["time_evolved"]:
-            self.colorscale = plotly.colors.get_colorscale("Magenta")
+            self.colorscale = plotly.colors.get_colorscale("Magenta_r")
             self.time_evolved = True
 
             times = []
@@ -56,7 +68,7 @@ class ScatterDataPlotter(Plotter):
             self.time_range = max(times)
 
         # Process data if needed
-        if options["normalise"] is not None:
+        if options["normalise"] != "None":
             self.y_observable = f"{options['normalise']}_normalised"
 
         if "sort_x_array" in options.keys():
@@ -72,9 +84,7 @@ class ScatterDataPlotter(Plotter):
     def draw_plot(self, *args, **kwargs):
         # FEATURE REQUEST: Draw plots with errors
         for index, lbl in enumerate(self.data_processors):
-            # Set line colour for current line
-            if self.line is not None:
-                self.line["color"] = get_colour(self.colorscale, index, len(self.data_processors))
+            #FIXME: I should grab or compute the elapsed time here so I can use it
 
             # Grab and plot data
             scatter = self.data_processors[lbl]
@@ -96,7 +106,7 @@ class ScatterDataPlotter(Plotter):
                 customdata=[datetime_difference_to_hours(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))],
                 mode='markers+lines',
                 name=scatter.get_data('label'),
-                line=self.line
+                marker=self.line
             ))
 
             # Update layout to disable sorting if needed
@@ -107,7 +117,7 @@ class ScatterDataPlotter(Plotter):
                     )
                 )
 
-        # Grab axis titles from last IVData if they have not yet been externally set
+        # Grab axis titles from observables if they have not yet been externally set
         if not self.titles_set:
             self.set_axes_titles(
                 scatter.get_units(self.x_observable),
