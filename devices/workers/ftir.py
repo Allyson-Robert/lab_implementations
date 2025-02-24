@@ -23,6 +23,7 @@ class FTIR(DeviceWorkerCore):
     def set_options(self, legend_title: str, *args, **kwargs):
         self.legend_title = legend_title
         self.options["sort_x_array"] = True
+        self.options["vertical_gridlines"] = True
 
     def plot(self, title):
         """

@@ -74,6 +74,23 @@ class ScatterDataPlotter(Plotter):
         if "sort_x_array" in options.keys():
             self.sort_x_array = True
 
+        if "vertical_gridlines" in options.keys():
+            self.fig.update_xaxes(
+                showgrid=True,  # Enable major gridlines
+                gridcolor='lightgray',  # Color for major gridlines
+                gridwidth=1,  # Make major gridlines solid
+                griddash='solid',  # Solid major gridlines
+                layer="below traces",  # Ensure gridlines extend fully
+                minor=dict(
+                    showgrid=True,  # Enable minor gridlines
+                    gridcolor="lightblue",  # Color for minor gridlines
+                    gridwidth=0.5,  # Thinner minor gridlines
+                    griddash="dot",  # Make minor gridlines dotted
+                    nticks=10
+                ),
+            )
+
+
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(
             xaxis_title=x_title,
