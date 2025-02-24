@@ -25,6 +25,7 @@ class ScatterDataPlotter(Plotter):
 
         self.line = {"size": 1}
         self.colorscale = plotly.colors.qualitative.Plotly
+        self.colours = None
         self.titles_set = False
         self.sort_x_array = False
 
@@ -90,6 +91,8 @@ class ScatterDataPlotter(Plotter):
                 ),
             )
 
+            if options["colours"] is not None:
+                self.colours = options["colours"]
 
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(
@@ -106,16 +109,20 @@ class ScatterDataPlotter(Plotter):
             # Grab and plot data
             scatter = self.data_processors[lbl]
 
-            # Set line colour for current line sequentially (discrete) or according to time (continuous)
+            # Set line colour for current line sequentially (discrete), according to time (continuous), or from fileset
             if self.line is not None:
                 if self.time_evolved is not None:
                     value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
                 else:
                     value = index
 
-                self.line["color"] = get_colour(self.colorscale, value)
+                # Check for colour or use discrete scale
+                if self.colours is not None:
+                    self.line["color"] = self.colours[lbl]
+                else:
+                    self.line["color"] = get_colour(self.colorscale, value)
                 self.line["colorscale"] = self.colorscale
-            print(self.x_observable, self.y_observable)
+
             self.fig.add_trace(go.Scatter(
                 x=scatter.get_data(self.x_observable, *args, **kwargs),
                 y=scatter.get_data(self.y_observable, *args, **kwargs),

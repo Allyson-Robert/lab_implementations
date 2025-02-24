@@ -45,6 +45,8 @@ class DeviceWorkerCore(DeviceWorker):
         self.processor_type = None
         self.data_type = None
 
+        self.options = None
+
     @abstractmethod
     def set_options(self, *args, **kwargs):
         pass
@@ -60,6 +62,9 @@ class DeviceWorkerCore(DeviceWorker):
         # Initialise an empty dict and get the required filepaths
         self.data_processors = {}
         filepaths = fileset.get_filepaths()
+
+        # Copy colours
+        self.options["colours"] = self.fileset.get_colours()
 
         # Progress housekeeping
         nr_of_files = len(filepaths)
