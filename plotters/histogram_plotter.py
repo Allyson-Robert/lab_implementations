@@ -10,7 +10,7 @@ class HistogramPlotter(Plotter):
         self.titles_set = None
         self.title = title
         self.fig = go.Figure()
-        self.observable = observable
+        self.x_observable = observable
 
         self.data_processors = None
 
@@ -33,7 +33,7 @@ class HistogramPlotter(Plotter):
             processor = self.data_processors[lbl]
 
             self.fig.add_trace(
-                go.Histogram(x=processor.get_data(self.observable))
+                go.Histogram(x=processor.get_data(self.x_observable))
             )
 
         # Grab axis titles from last processor if they have not yet been externally set

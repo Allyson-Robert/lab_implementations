@@ -1,6 +1,6 @@
 from analysis.devices.functionality.functionality import FunctionalityBase
 
-
+# TODO: Remove functionality, program should only plot, gui should be as static as possible
 class FTIR(FunctionalityBase):
     def __init__(self, widget):
         super().__init__(widget)

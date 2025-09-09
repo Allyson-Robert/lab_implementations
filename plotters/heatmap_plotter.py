@@ -62,4 +62,4 @@ class HeatmapPlotter(Plotter):
                 hovertemplate='x (mm): %{x}<br>y (mm): %{y}<br>I (A): %{z}<extra></extra>'
             )
         )
-        self.fig.show(config=get_svg_config())
+        self.fig.show()

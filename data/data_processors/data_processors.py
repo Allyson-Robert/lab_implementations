@@ -28,7 +28,6 @@ class DataProcessorCore(DataProcessor):
     """
 
     def __init__(self, data: Data):
-        print("Does this get called?")
         self.data = data
         self._processing_functions = {
             "elapsed_time": self.elapsed_time
@@ -40,7 +39,7 @@ class DataProcessorCore(DataProcessor):
         self._processed_observables = self.processed_data.keys()
 
     def get_data(self, observable: str, *args, **kwargs):
-        # If observable is from raw data delegate to Data
+        # If observable is available from raw data delegate to Data
         if observable in self.data.get_allowed_observables():
             return self.data.get_data(observable)
 
@@ -49,11 +48,12 @@ class DataProcessorCore(DataProcessor):
             if self.processed_data[observable] is None:
                 # Adds the data to the processed_data dict after computing it
                 self.processed_data[observable] = self._processing_functions[observable](*args, **kwargs)
+
             # Simply return if already set
             return self.processed_data[observable]['data']
         else:
             # FIXME: Apparently object has no attribute '__name__'. Did you mean: '__ne__'? gets triggered when ValueError is raised
-            raise ValueError(f"{self.__name__} does not contain {observable} data")
+            raise ValueError(f"{self.__class__.__name__} does not contain {observable} data")
 
     def get_units(self, observable: str) -> str:
         self.get_data(observable)
@@ -63,7 +63,7 @@ class DataProcessorCore(DataProcessor):
         elif observable in self._processed_observables:
             return self.processed_data[observable]["units"]
         else:
-            raise ValueError(f"{self.__name__} does not contain {observable} data")
+            raise ValueError(f"{self.__class__.__name__} does not contain {observable} data")
 
     @abstractmethod
     def validate_observables(self, *args) -> None:

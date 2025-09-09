@@ -92,6 +92,9 @@
         <property name="suffix">
          <string>uA</string>
         </property>
+        <property name="minimum">
+         <double>-99.000000000000000</double>
+        </property>
         <property name="singleStep">
          <double>0.500000000000000</double>
         </property>
@@ -113,6 +116,9 @@
         </property>
         <property name="suffix">
          <string>uA</string>
+        </property>
+        <property name="minimum">
+         <double>-99.000000000000000</double>
         </property>
         <property name="singleStep">
          <double>0.500000000000000</double>

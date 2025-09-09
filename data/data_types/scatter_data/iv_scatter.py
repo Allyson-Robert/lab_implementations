@@ -1,5 +1,5 @@
 from analysis.data.data_types.data_types import DataCore
-from utils.file_readers.read_csv import read_csv
+from utils.file_readers.read_table_csv import read_csv
 from utils.custom_datetime import CustomDatetime
 import os
 
@@ -12,6 +12,7 @@ class IVData(DataCore):
             "voltage": None,
             "current": None,
             # TO DO: This should be a responsability of the core but cannot be so as the core does not access the filepath
+            # Note: should this be a responsability of the core? This would force the filename to contain the datetime
             "datetime": None,
         }
         self._allowed_observables = self.raw_data.keys()

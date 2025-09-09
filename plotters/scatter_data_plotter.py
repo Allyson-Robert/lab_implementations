@@ -1,6 +1,7 @@
 import datetime
 
 from utils.calc.datetime_diiference_to_hours import datetime_difference_to_hours
+from analysis.utils.create_custom_colormap import underlying_mechanism_cmap
 from analysis.data.data_processors.data_processors import DataProcessor
 from utils.plot_preppers.show_colourscale import show_colourscale
 from utils.plot_preppers.scatter_prep import scatter_prepper
@@ -56,7 +57,8 @@ class ScatterDataPlotter(Plotter):
         self.experiment_time = options["experiment_datetime"]
 
         if options["time_evolved"]:
-            self.colorscale = plotly.colors.get_colorscale("Magenta_r")
+            #self.colorscale = plotly.colors.get_colorscale("Magenta_r")
+            self.colorscale = underlying_mechanism_cmap
             self.time_evolved = True
 
             times = []
@@ -91,8 +93,8 @@ class ScatterDataPlotter(Plotter):
                 ),
             )
 
-            if options["colours"] is not None:
-                self.colours = options["colours"]
+        if options["colours"] is not None:
+            self.colours = options["colours"]
 
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(
@@ -117,7 +119,7 @@ class ScatterDataPlotter(Plotter):
                     value = index
 
                 # Check for colour or use discrete scale
-                if self.colours is not None:
+                if self.colours[lbl] is not None:
                     self.line["color"] = self.colours[lbl]
                 else:
                     self.line["color"] = get_colour(self.colorscale, value)

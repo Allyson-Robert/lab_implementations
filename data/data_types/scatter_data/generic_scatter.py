@@ -1,5 +1,5 @@
 from analysis.data.data_types.data_types import DataCore
-from utils.file_readers.read_csv import read_csv
+from utils.file_readers.read_table_csv import read_csv
 
 
 class GenericScatterData(DataCore):
@@ -20,4 +20,6 @@ class GenericScatterData(DataCore):
         if self.raw_data['independent'] is None:
             self.raw_data['independent'] = {"units": "Independent var (a.u.)", "data": data[0]}
         if self.raw_data['dependent'] is None:
-            self.raw_data['dependent'] = {"units": "Dependent var (a.u.)", "data": data[1]}
+            self.raw_data['dependent'] = {"units": "Dependent var (a.u.)", "data": data[4]}
+        if self.raw_data['datetime'] is None:
+            self._get_datetime_from_filename(filepath)

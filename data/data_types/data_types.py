@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 import os
 from utils.custom_datetime import CustomDatetime
 
-# Abstract class for all data types
+# Abstract class_utils for all data types
 class Data(ABC):
 
     @abstractmethod
@@ -22,7 +22,7 @@ class Data(ABC):
         pass
 
 
-# Master class with implementation of 1) get_data, 2) get_units and 3) get_allowed_observables
+# Master class_utils with implementation of 1) get_data, 2) get_units and 3) get_allowed_observables
 class DataCore(Data):
     def __init__(self):
         self.raw_data = {}

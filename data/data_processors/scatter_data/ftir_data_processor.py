@@ -13,7 +13,7 @@ class FTIRDataProcessor(DataProcessorCore):
             "range": self.find_range,
         })
 
-        # Is filled by parent class function get.data()
+        # Is filled by parent class_utils function get.data()
         self.processed_data = {}
         for key in self._processing_functions:
             self.processed_data[key] = None

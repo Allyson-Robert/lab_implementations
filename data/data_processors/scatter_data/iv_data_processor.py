@@ -1,6 +1,7 @@
 from analysis.data.data_processors.data_processors import DataProcessorCore
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
 import utils.calc.iv_calc as iv_calc
+from utils.calc.is_monotonic import is_monotonic
 from utils.errors.errors import VocNotFoundError, IscNotFoundError, ObservableNotComputableError
 import warnings
 
@@ -10,6 +11,8 @@ class IVScatterDataProcessor(DataProcessorCore):
         self.data = iv_data
 
         self._processing_functions = {
+            "voltage": self.get_voltage,
+            "current": self.get_current,
             "power": self.calculate_power,
             "forward_voltage": self.get_forward_voltage,
             "forward_current": self.get_forward_current,
@@ -31,10 +34,14 @@ class IVScatterDataProcessor(DataProcessorCore):
             "fill_factor": self.calculate_fill_factor,
             "series_resistance": self.calculate_series_resistance,
             "shunt_resistance": self.calculate_shunt_resistance,
-            "parameters": self.get_parameters
+            "parameters": self.get_parameters,
+            "elapsed_time": self.elapsed_time
         }
 
-        # Is filled by parent class function get.data()
+        # Flag needed in case forward and reverse need to be concatenated
+        self._voltage_reversed = None
+
+        # Is filled by parent class_utils function get.data()
         self.processed_data = {}
         for key in self._processing_functions:
             self.processed_data[key] = None
@@ -59,6 +66,53 @@ class IVScatterDataProcessor(DataProcessorCore):
     def is_illuminated(self):
         current = self.get_data("forward_current")
         return {"units": None, "data": iv_calc.is_illuminated(current)}
+
+    def get_voltage(self):
+        """
+        This will get called if the datareader does not provide voltage data.
+        I.e. it should mean it only provides forward and reverse curves separately.
+        """
+        forward = self.get_data("forward_voltage")
+        reverse = self.get_data("reverse_voltage")
+
+        voltages = []
+        if is_monotonic(forward) and is_monotonic(reverse):
+            voltages += forward
+            # Reverse if increasing
+            if is_monotonic(reverse, increasing=True):
+                voltages += reverse[::-1]
+                self._voltage_reversed = True
+            else:
+                voltages += reverse
+                self._voltage_reversed = False
+        else:
+            raise ValueError("IVScatterDataProcessor: Trying to concatenate non-monotonic voltages")
+
+        forward_units = self.get_units("forward_voltage")
+        reverse_units = self.get_units("reverse_voltage")
+
+        if not forward_units == reverse_units:
+            raise ValueError("IVScatterDataProcessor: Incompatible units for forward and reverse voltages")
+        return {"units": forward_units, "data": voltages}
+
+    def get_current(self):
+        # Check voltages first
+        if self._voltage_reversed is None:
+            self.get_data("voltage")
+        currents = self.get_data("forward_current")
+        reverse = self.get_data("reverse_current")
+
+        if not self._voltage_reversed:
+            currents += reverse
+        else:
+            currents += reverse[::-1]
+
+        forward_units = self.get_units("forward_current")
+        reverse_units = self.get_units("reverse_current")
+
+        if not forward_units == reverse_units:
+            raise ValueError("IVScatterDataProcessor: Incompatible units for forward and reverse currents")
+        return {"units": forward_units, "data": currents}
 
     def calculate_power(self):
         current = self.data.get_data("current")
@@ -234,3 +288,9 @@ class IVScatterDataProcessor(DataProcessorCore):
         current = self.data.get_data("current")
 
         return iv_calc.split_forward_reverse(voltage, current)
+
+    def elapsed_time(self, *args, **kwargs):
+        # Get a reference timestamp from *args
+        reference_datetime = kwargs["experiment_datetime"]
+        data_datetime = self.get_data("datetime")
+        return {"units": "$Elapsed ~time ~(hrs)$", "data": data_datetime - reference_datetime}

@@ -10,6 +10,7 @@ __all__ = [
     "IMO_PDS",
     "IMO_IVL",
     "IMO_Degradation",
+    "Aalto_IV",
     "PTI",
     "Generic"
 ]

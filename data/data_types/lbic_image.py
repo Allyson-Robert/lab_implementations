@@ -1,5 +1,5 @@
 from analysis.data.data_types.data_types import DataCore
-from utils.file_readers.read_lbic import read_lbic
+from utils.file_readers.read_lbic_from_json import read_lbic_from_json
 
 
 class LBICImage(DataCore):
@@ -14,10 +14,10 @@ class LBICImage(DataCore):
         self._allowed_observables = self.raw_data.keys()
 
     def read_file(self, filepath: str) -> None:
-        data = read_lbic(filepath)
+        data = read_lbic_from_json(filepath)
         if self.raw_data['x_axis'] is None:
             self.raw_data['x_axis'] = {"units": "X-Position (mm)", "data": data[0]}
         if self.raw_data['y_axis'] is None:
-            self.raw_data['y_axis'] = {"units": "Y-position (mm)", "data": data[1]}
+            self.raw_data['y_axis'] = {"units": "Y-Position (mm)", "data": data[1]}
         if self.raw_data['current'] is None:
             self.raw_data['current'] = {"units": "Current (A)", "data": data[2]}

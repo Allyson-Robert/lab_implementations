@@ -17,6 +17,8 @@ class Generic(DeviceWorkerCore):
         self.options = options
         self.data_processors = None
 
+        self.options["experiment_datetime"] = fileset.get_experiment_date()
+
         self.set_data_type(GenericScatterData)
         self.set_processor_type(ScatterDataProcessor)
 
@@ -29,8 +31,8 @@ class Generic(DeviceWorkerCore):
         """
         Show the scatter plot
         """
-        plotter = ScatterDataPlotter(title, "independent", "dependent")
-        plotter.ready_plot(self.data_processors, self.options)
+        plotter = ScatterDataPlotter(title=title, x_observable="independent", y_observable="dependent")
+        plotter.ready_plot(data_processors=self.data_processors, options=self.options)
         plotter.set_axes_titles(self.x_title, self.y_title)
         plotter.draw_plot()
 

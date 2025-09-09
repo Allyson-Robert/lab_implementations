@@ -8,9 +8,9 @@ import warnings
 
 class IVStabilityDataProcessor(DataProcessor):
     """
-    This class will utilise the DataProcessor in order to compute physical quantities related to stability
+    This class_utils will utilise the DataProcessor in order to compute physical quantities related to stability
         measurements. These are fundamentally about the time evolution of IV parameters.
-        This class defers the computation of all observables to IVScatterDataProcessor with the notable exception
+        This class_utils defers the computation of all observables to IVScatterDataProcessor with the notable exception
         being the elapsed time between any IV curve and the start of the devices.
     """
     def __init__(self, iv_data_list: list[IVData], start_time: datetime):
