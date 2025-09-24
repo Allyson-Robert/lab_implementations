@@ -7,9 +7,9 @@ from analysis.plotters.histogram_plotter import HistogramPlotter
 
 class Generic(DeviceWorkerCore):
 
-    def __init__(self, device, fileset, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type)
+        super().__init__(device, dataspec, plot_type)
 
         self.x_title = None
         self.y_title = None
@@ -17,7 +17,7 @@ class Generic(DeviceWorkerCore):
         self.options = options
         self.data_processors = None
 
-        self.options["experiment_datetime"] = fileset.get_experiment_date()
+        self.options.add_option(label="experiment_datetime", value = dataspec.get_experiment_date())
 
         self.set_data_type(GenericScatterData)
         self.set_processor_type(ScatterDataProcessor)

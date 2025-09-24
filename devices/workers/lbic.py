@@ -5,9 +5,9 @@ import analysis.plotters as plt
 
 
 class LBIC(DeviceWorkerCore):
-    def __init__(self, device, fileset, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type)
+        super().__init__(device, dataspec, plot_type)
 
         self.upper_bound = None
         self.lower_bound = None

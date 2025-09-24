@@ -12,9 +12,9 @@ from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
 
 class IMO_Degradation(DeviceWorkerCore):
 
-    def __init__(self, device, fileset, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type)
+        super().__init__(device, dataspec, plot_type)
 
         self.presentation = None
         self.time_evolved = None

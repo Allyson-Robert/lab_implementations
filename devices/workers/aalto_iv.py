@@ -17,7 +17,7 @@ class Aalto_IV(Sunbrick):
         self.time_evolved = None
         self.legend_title = None
         self.options = options
-        self.options["experiment_datetime"] = fileset.get_experiment_date()
+        self.options.add_option(label="experiment_datetime", value = dataspec.get_experiment_date())
         self.set_data_type(AaltoIVData)
         self.set_processor_type(IVScatterDataProcessor)
 

@@ -5,9 +5,9 @@ from analysis.data.data_processors.pds_data_processor import PDSDataProcessor
 
 
 class IMO_PDS(DeviceWorkerCore):
-    def __init__(self, device, fileset, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type)
+        super().__init__(device, dataspec, plot_type)
 
         self.normalise = None
         self.legend_title = None
