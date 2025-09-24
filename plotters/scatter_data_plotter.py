@@ -111,7 +111,7 @@ class ScatterDataPlotter(Plotter):
             # Grab and plot data
             scatter = self.data_processors[lbl]
 
-            # Set line colour for current line sequentially (discrete), according to time (continuous), or from fileset
+            # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataspec
             if self.line is not None:
                 if self.time_evolved is not None:
                     value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range

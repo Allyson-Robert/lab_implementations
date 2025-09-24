@@ -1,5 +1,5 @@
 from abc import ABC, ABCMeta, abstractmethod
-from fileset.fileset import Fileset
+from dataspec_manager.dataspec import DataSpec
 from PyQt5 import QtCore
 
 
@@ -9,7 +9,7 @@ class WorkerMeta(type(ABC), type(QtCore.QObject)):
 
 class DeviceWorker(ABC, QtCore.QObject, metaclass=WorkerMeta):
     @abstractmethod
-    def set_data(self,  fileset: Fileset):
+    def set_data(self,  dataspec: DataSpec):
         pass
 
     @abstractmethod
@@ -33,11 +33,11 @@ class DeviceWorkerCore(DeviceWorker):
     finished = QtCore.pyqtSignal()
     progress = QtCore.pyqtSignal(int)
 
-    def __init__(self, device, fileset, plot_type):
+    def __init__(self, device, dataspec, plot_type):
         super().__init__()
 
         self.device = device
-        self.fileset = fileset
+        self.dataspec = dataspec
         self.plot_type = plot_type
 
         self.data_processors = None
@@ -57,14 +57,14 @@ class DeviceWorkerCore(DeviceWorker):
     def set_processor_type(self, processor_type):
         self.processor_type = processor_type
 
-    def set_data(self, fileset: Fileset):
+    def set_data(self, dataspec: DataSpec):
         # CHECK: Check that data and processor types have been set
         # Initialise an empty dict and get the required filepaths
         self.data_processors = {}
-        filepaths = fileset.get_filepaths()
+        filepaths = dataspec.get_filepaths()
 
         # Copy colours
-        self.options["colours"] = self.fileset.get_colours()
+        self.options["colours"] = self.dataspec.get_colours()
 
         # Progress housekeeping
         nr_of_files = len(filepaths)
@@ -82,12 +82,12 @@ class DeviceWorkerCore(DeviceWorker):
 
     def run(self):
         # Set the data
-        self.set_data(self.fileset)
+        self.set_data(self.dataspec)
 
         # Pass the options
         self.set_options(**self.options)
 
         # Grab the correct plot and execute it
         plot_type = getattr(self, self.plot_type)
-        plot_type(title=self.fileset.get_name())
+        plot_type(title=self.dataspec.get_name())
         self.finished.emit()

@@ -2,13 +2,13 @@ from analysis.data.data_processors.scatter_data.iv_stability_data_processor impo
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
 from analysis.devices.workers.device_worker import DeviceWorkerCore
 from analysis.plotters.iv_stability_plotter import IVStabilityPlotter
-from fileset.fileset import Fileset
+from dataspec_manager.dataspec import DataSpec
 
 
 class Stability(DeviceWorkerCore):
-    def __init__(self, device, fileset, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type)
+        super().__init__(device, dataspec, plot_type)
 
         self.cell_area = None
         self.relative = None
@@ -36,12 +36,12 @@ class Stability(DeviceWorkerCore):
         self.cell_area = cell_area
         self.legend_title = legend_title
 
-    def set_data(self, fileset: Fileset):
-        assert fileset.get_structure_type() == "structured"
+    def set_data(self, dataspec: DataSpec):
+        assert dataspec.get_structure_type() == "structured"
 
         # Initialise an empty dict and get the required filepaths
-        filepaths = fileset.get_filepaths()
-        start_date = fileset.get_experiment_date()
+        filepaths = dataspec.get_filepaths()
+        start_date = dataspec.get_experiment_date()
         self.iv_stability_processors = {}
 
         # Progress housekeeping
@@ -62,7 +62,7 @@ class Stability(DeviceWorkerCore):
             counter += 1
             self.progress.emit(int(100*counter/nr_of_files))
 
-        self.colours = fileset.get_colours()
+        self.colours = dataspec.get_colours()
         self.options["colours"] = self.colours
 
     def plot_four(self, title):
