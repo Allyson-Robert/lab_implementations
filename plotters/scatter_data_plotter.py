@@ -6,6 +6,7 @@ from analysis.data.data_processors.data_processors import DataProcessor
 from utils.plot_preppers.show_colourscale import show_colourscale
 from utils.plot_preppers.scatter_prep import scatter_prepper
 from utils.plot_preppers.export_to_svg import get_svg_config
+from analysis.plotters.plotter_options import PlotterOptions
 from analysis.plotters.plotter import Plotter
 from analysis.utils.get_colour import get_colour
 import plotly.graph_objects as go
@@ -30,15 +31,16 @@ class ScatterDataPlotter(Plotter):
         self.titles_set = False
         self.sort_x_array = False
 
-    def ready_plot(self, data_processors: dict[str, DataProcessor], options: dict):
+    def ready_plot(self, data_processors: dict[str, DataProcessor], options: PlotterOptions):
         self.fig = scatter_prepper(self.fig)
         self.fig.update_layout(
             title={'text': self.title},
         )
 
         # Add legend if title is specified
-        if options["legend_title"]:
-            self.fig.update_layout(legend_title=options["legend_title"])
+        legend_title = options.get_option("legend_title")
+        if legend_title:
+            self.fig.update_layout(legend_title=legend_title)
         else:
             self.fig.update_layout(showlegend=False)
 
@@ -46,17 +48,17 @@ class ScatterDataPlotter(Plotter):
         self.data_processors = data_processors
 
         # Define line properties
-        if options["presentation"] or options["time_evolved"]:
+        if options.get_option("presentation") or options.get_option("time_evolved"):
             self.line = dict(size = 1)
 
         # No longer works using the markers
-        if options["presentation"]:
+        if options.get_option("presentation"):
             self.line["width"] = 5
 
         # Get the experiment time
-        self.experiment_time = options["experiment_datetime"]
+        self.experiment_time = options.get_option("experiment_datetime")
 
-        if options["time_evolved"]:
+        if options.get_option("time_evolved"):
             #self.colorscale = plotly.colors.get_colorscale("Magenta_r")
             self.colorscale = underlying_mechanism_cmap
             self.time_evolved = True
@@ -71,13 +73,14 @@ class ScatterDataPlotter(Plotter):
             self.time_range = max(times)
 
         # Process data if needed
-        if options["normalise"] != "None":
-            self.y_observable = f"{options['normalise']}_normalised"
+        normalise = options.get_option('normalise')
+        if normalise != "None":
+            self.y_observable = f"{normalise}_normalised"
 
-        if "sort_x_array" in options.keys():
+        if options.get_option("sort_x_array"):
             self.sort_x_array = True
 
-        if "vertical_gridlines" in options.keys():
+        if options.get_option("vertical_gridlines"):
             self.fig.update_xaxes(
                 showgrid=True,  # Enable major gridlines
                 gridcolor='lightgray',  # Color for major gridlines
@@ -93,8 +96,9 @@ class ScatterDataPlotter(Plotter):
                 ),
             )
 
-        if options["colours"] is not None:
-            self.colours = options["colours"]
+        colours = options.get_option("colours")
+        if colours is not None:
+            self.colours = colours
 
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(

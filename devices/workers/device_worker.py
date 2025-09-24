@@ -64,7 +64,7 @@ class DeviceWorkerCore(DeviceWorker):
         filepaths = dataspec.get_filepaths()
 
         # Copy colours
-        self.options["colours"] = self.dataspec.get_colours()
+        self.options.add_option("colours", value = self.dataspec.get_all_colours())
 
         # Progress housekeeping
         nr_of_files = len(filepaths)
@@ -85,7 +85,7 @@ class DeviceWorkerCore(DeviceWorker):
         self.set_data(self.dataspec)
 
         # Pass the options
-        self.set_options(**self.options)
+        self.set_options(self.options)
 
         # Grab the correct plot and execute it
         plot_type = getattr(self, self.plot_type)
