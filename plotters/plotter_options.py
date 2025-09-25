@@ -31,6 +31,12 @@ class PlotterOptions:
         else:
             raise ValueError(f"Passed incorrect type to PlotterOptions class, {type(options_to_check)} of {options_to_check} is not list or string")
 
+    def __str__(self):
+        return_string = ''
+        for key in self.options.keys():
+            return_string += f"{key}: {self.options[key]}\t"
+        return return_string
+
     # def add_handler(self, label: str, handler: callable) -> bool:
     #     """
     #     Attach a custom handler for a specific option. This corresponds to a delegation of responsability
