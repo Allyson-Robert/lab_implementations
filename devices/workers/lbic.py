@@ -21,21 +21,24 @@ class LBIC(DeviceWorkerCore):
         self.set_data_type(LBICImage)
         self.set_processor_type(LBICImageProcessor)
 
-    def set_options(
-            self,
-            enable_profiles: bool,
-            profile_position: float,
-            lower_bound: float,
-            upper_bound: float,
-            legend_title: str,
-            *args,
-            **kwargs
-    ):
-        self.enable_profiles = enable_profiles
-        if enable_profiles:
-            self.profile_position = profile_position / 1000 # gui set to mm
-        self.lower_bound = lower_bound / 1000000 # gui set to uA, no clue how to set this in the spinbox itself
-        self.upper_bound = upper_bound / 1000000 # gui set to uA
+    # def set_options(
+    #         self,
+    #         enable_profiles: bool,
+    #         profile_position: float,
+    #         lower_bound: float,
+    #         upper_bound: float,
+    #         legend_title: str,
+    #         *args,
+    #         **kwargs
+    # ):
+    #     self.enable_profiles = enable_profiles
+    #     if enable_profiles:
+    #         self.profile_position = profile_position / 1000 # gui set to mm
+    #     self.lower_bound = lower_bound / 1000000 # gui set to uA, no clue how to set this in the spinbox itself
+    #     self.upper_bound = upper_bound / 1000000 # gui set to uA
+    #     self.legend_title = legend_title
+
+    def set_options(self, legend_title: str, *args, **kwargs):
         self.legend_title = legend_title
 
     def plot_image(self, title):

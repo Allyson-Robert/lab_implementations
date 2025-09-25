@@ -16,8 +16,7 @@ class DW2000(DeviceWorkerCore):
         self.set_data_type(AbsorbanceData)
         self.set_processor_type(AbsorbanceScatterDataProcessor)
 
-    def set_options(self, presentation: bool, legend_title: str, *args, **kwargs):
-        self.presentation = presentation
+    def set_options(self, legend_title: str, *args, **kwargs):
         self.legend_title = legend_title
 
     def normal_plot(self, title):
