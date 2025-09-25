@@ -15,6 +15,7 @@ import plotly.colors
 
 class ScatterDataPlotter(Plotter):
     def __init__(self, title, x_observable: str, y_observable: str):
+        self.mode = None
         self.time_range = None
         self.title = title
         self.fig = go.Figure()
@@ -25,7 +26,8 @@ class ScatterDataPlotter(Plotter):
         self.time_evolved = None
         self.experiment_time = None
 
-        self.line = {"size": 1}
+        self.line = {"width": 1}
+        self.marker = {"size": 1}
         self.colorscale = plotly.colors.qualitative.Plotly
         self.colours = None
         self.titles_set = False
@@ -37,6 +39,10 @@ class ScatterDataPlotter(Plotter):
             title={'text': self.title},
         )
 
+        # If no mode is specified in options, assume lines only
+        if not options.has_options('draw_mode'):
+            options.add_option(label='draw_mode',value='lines')
+
         # Add legend if title is specified
         legend_title = options.get_option("legend_title")
         if legend_title:
@@ -47,13 +53,17 @@ class ScatterDataPlotter(Plotter):
         # Define data processors to use
         self.data_processors = data_processors
 
-        # Define line properties
-        if options.get_option("presentation") or options.get_option("time_evolved"):
-            self.line = dict(size = 1)
+        # # Define line properties
+        # if options.has_options("presentation") or options.has_options("time_evolved"):
+        #     self.line = dict(size = 1)
 
         # No longer works using the markers
+        self.mode = options.get_option("draw_mode")
         if options.get_option("presentation"):
-            self.line["width"] = 5
+            if "line" in self.mode:
+                self.line["width"] = 5
+            if "marker" in self.mode:
+                self.marker["size"] = 5
 
         # Get the experiment time
         self.experiment_time = options.get_option("experiment_datetime")
@@ -73,14 +83,13 @@ class ScatterDataPlotter(Plotter):
             self.time_range = max(times)
 
         # Process data if needed
-        normalise = options.get_option('normalise')
-        if normalise != "None":
-            self.y_observable = f"{normalise}_normalised"
+        if options.has_options('normalise'):
+            self.y_observable = f"{options.get_option('normalise')}_normalised"
 
-        if options.get_option("sort_x_array"):
+        if options.has_options("sort_x_array"):
             self.sort_x_array = True
 
-        if options.get_option("vertical_gridlines"):
+        if options.has_options("vertical_gridlines"):
             self.fig.update_xaxes(
                 showgrid=True,  # Enable major gridlines
                 gridcolor='lightgray',  # Color for major gridlines
@@ -116,27 +125,33 @@ class ScatterDataPlotter(Plotter):
             scatter = self.data_processors[lbl]
 
             # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataspec
-            if self.line is not None:
-                if self.time_evolved is not None:
-                    value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
-                else:
-                    value = index
+            if self.time_evolved is not None:
+                value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
+            else:
+                value = index
 
-                # Check for colour or use discrete scale
-                if self.colours[lbl] is not None:
-                    self.line["color"] = self.colours[lbl]
-                else:
-                    self.line["color"] = get_colour(self.colorscale, value)
-                self.line["colorscale"] = self.colorscale
+            # Check for colour or use discrete scale
+            if self.colours[lbl] is not None:
+                current_colour = self.colours[lbl]
+            else:
+                current_colour = get_colour(self.colorscale, value)
+
+            # Apply to markers and lines as needed
+            if 'marker' in self.mode:
+                self.marker['color'] = current_colour
+                self.marker["colorscale"] = self.colorscale
+            if 'line' in self.mode:
+                self.marker['color'] = current_colour
 
             self.fig.add_trace(go.Scatter(
                 x=scatter.get_data(self.x_observable, *args, **kwargs),
                 y=scatter.get_data(self.y_observable, *args, **kwargs),
                 # Set the elapsed time as customdata for the colourbar
                 customdata=[datetime_difference_to_hours(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))],
-                mode='markers+lines',
+                mode=self.mode,
                 name=scatter.get_data('label'),
-                marker=self.line
+                marker=self.marker,
+                line=self.line
             ))
 
             # Update layout to disable sorting if needed
