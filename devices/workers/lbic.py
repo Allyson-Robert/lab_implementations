@@ -21,25 +21,14 @@ class LBIC(DeviceWorkerCore):
         self.set_data_type(LBICImage)
         self.set_processor_type(LBICImageProcessor)
 
-    # def set_options(
-    #         self,
-    #         enable_profiles: bool,
-    #         profile_position: float,
-    #         lower_bound: float,
-    #         upper_bound: float,
-    #         legend_title: str,
-    #         *args,
-    #         **kwargs
-    # ):
-    #     self.enable_profiles = enable_profiles
+
+    #     This was not yet ported to new method
     #     if enable_profiles:
     #         self.profile_position = profile_position / 1000 # gui set to mm
-    #     self.lower_bound = lower_bound / 1000000 # gui set to uA, no clue how to set this in the spinbox itself
-    #     self.upper_bound = upper_bound / 1000000 # gui set to uA
-    #     self.legend_title = legend_title
 
     def set_options(self, legend_title: str, *args, **kwargs):
         self.legend_title = legend_title
+        # Lower and upper bound are not being read by this function and left on default
 
     def plot_image(self, title):
         """
@@ -47,7 +36,10 @@ class LBIC(DeviceWorkerCore):
         """
         plotter = plt.HeatmapPlotter(title)
         plotter.ready_plot(self.data_processors, self.options)
-        plotter.set_options(zrange=[self.lower_bound, self.upper_bound], profiles=self.enable_profiles)
+
+        # Ranges must be converted from GUI units (uA) to SI units (A)
+        zrange = [self.options.get_option('lower_bound')/ 1000000, self.options.get_option('upper_bound')/ 1000000]
+        plotter.set_options(zrange=zrange, profiles=self.options.get_option('enable_profiles'))
         plotter.draw_plot()
 
     def plot_3d(self, title):
