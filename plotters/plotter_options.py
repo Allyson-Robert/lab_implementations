@@ -34,7 +34,7 @@ class PlotterOptions:
     def __str__(self):
         return_string = ''
         for key in self.options.keys():
-            return_string += f"{key}: {self.options[key]}\t"
+            return_string += f"{key}: {self.options[key]} "
         return return_string
 
     # def add_handler(self, label: str, handler: callable) -> bool:
