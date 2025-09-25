@@ -19,7 +19,7 @@ class HeatmapPlotter(Plotter):
         self.fig = heatmap_prepper(self.fig)
         self.fig.update_layout(
             title={'text': self.title},
-            legend_title=options["legend_title"],
+            legend_title=options.get_option("legend_title"),
         )
         if len(processor) == 1:
             self.image_processor = processor
