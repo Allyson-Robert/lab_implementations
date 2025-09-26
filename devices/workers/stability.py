@@ -20,20 +20,22 @@ class Stability(DeviceWorkerCore):
 
         self.iv_stability_processors = None
 
-    def set_options(
-            self,
-            export: bool,
-            log_time: bool,
-            relative: bool,
-            cell_area: float,
-            legend_title: str,
-            *args,
-            **kwargs
-    ):
-        self.export = export
-        self.log_time = log_time
-        self.relative = relative
-        self.cell_area = cell_area
+    # def set_options(
+    #         self,
+    #         export: bool,
+    #         log_time: bool,
+    #         relative: bool,
+    #         cell_area: float,
+    #         legend_title: str,
+    #         *args,
+    #         **kwargs
+    # ):
+    #     self.export = export
+    #     self.log_time = log_time
+    #     self.relative = relative
+    #     self.cell_area = cell_area
+    #     self.legend_title = legend_title
+    def set_options(self, legend_title: str, *args, **kwargs):
         self.legend_title = legend_title
 
     def set_data(self, dataspec: DataSpec):
