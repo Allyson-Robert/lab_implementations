@@ -39,7 +39,7 @@ class Stability(DeviceWorkerCore):
         self.legend_title = legend_title
 
     def set_data(self, dataspec: DataSpec):
-        assert dataspec.get_structure_type() == "structured"
+        assert dataspec.get_structure_type() == "grouped_by_dir"
 
         # Initialise an empty dict and get the required filepaths
         filepaths = dataspec.get_filepaths()
