@@ -21,11 +21,6 @@ class LBIC(DeviceWorkerCore):
         self.set_data_type(LBICImage)
         self.set_processor_type(LBICImageProcessor)
 
-
-    #     This was not yet ported to new method
-    #     if enable_profiles:
-    #         self.profile_position = profile_position / 1000 # gui set to mm
-
     def set_options(self, legend_title: str, *args, **kwargs):
         self.legend_title = legend_title
         # Lower and upper bound are not being read by this function and left on default
