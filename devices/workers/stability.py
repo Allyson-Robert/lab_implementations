@@ -62,8 +62,9 @@ class Stability(DeviceWorkerCore):
             counter += 1
             self.progress.emit(int(100*counter/nr_of_files))
 
-        self.colours = dataspec.get_colours()
-        self.options["colours"] = self.colours
+        # Err: 'DataSpec' object has no attribute 'get_colours'. Did you mean: 'set_colours'?
+        self.colours = dataspec.get_all_colours()
+        self.options.add_option(label="colours", value=self.colours)
 
     def plot_four(self, title):
         plotter = IVStabilityPlotter(title)

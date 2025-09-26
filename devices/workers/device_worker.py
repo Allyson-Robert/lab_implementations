@@ -81,11 +81,11 @@ class DeviceWorkerCore(DeviceWorker):
             self.progress.emit(int(100*counter/nr_of_files))
 
     def run(self):
-        # Set the data
-        self.set_data(self.dataspec)
-
         # Pass the options
         self.set_options(self.options)
+
+        # Set the data
+        self.set_data(self.dataspec)
 
         # Grab the correct plot and execute it
         plot_type = getattr(self, self.plot_type)

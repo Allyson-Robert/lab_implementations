@@ -1,6 +1,7 @@
 from analysis.data.data_processors.scatter_data.iv_stability_data_processor import IVStabilityDataProcessor
 from utils.plot_preppers.four_subplots_prepper import four_subplots_prepper
 from utils.plot_preppers.export_to_svg import get_svg_config
+from analysis.plotters.plotter_options import PlotterOptions
 from analysis.plotters.plotter import Plotter
 import plotly.graph_objects as go
 import plotly.express as px
@@ -18,29 +19,29 @@ class IVStabilityPlotter(Plotter):
         self.fig = None
         self.colours = None
 
-    def ready_plot(self, iv_stability_processors: dict[str, IVStabilityDataProcessor], options: dict):
+    def ready_plot(self, iv_stability_processors: dict[str, IVStabilityDataProcessor], options: PlotterOptions):
         self.fig = four_subplots_prepper(subplots_titles=("Short-Circuit Current", "Open Circuit Voltage", "Fill Factor", "Maximum Power"))
 
         self.fig.update_layout(
             title={'text': self.title},
-            legend_title=options["legend_title"],
+            legend_title=options.get_option(label="legend_title"),
         )
         self.iv_stability_processors = iv_stability_processors
 
         # Trying to allow the colours to be manually set
-        if options["colours"] is None:
+        if options.get_option(label="colours") is None:
             self.colours = {}
             counter = 0
             for label in self.iv_stability_processors:
                 self.colours[label] = px.colors.qualitative.Plotly[counter % len(px.colors.qualitative.Plotly)]
                 counter += 1
         else:
-            self.colours = options["colours"]
+            self.colours = options.get_option(label="colours")
 
-        self.cell_area = options["cell_area"]
-        self.relative = options["relative"]
-        self.export = options["export"]
-        self.log_time = options["log_time"]
+        self.cell_area = options.get_option(label="cell_area")
+        self.relative = options.get_option(label="relative")
+        self.export = options.get_option(label="export")
+        self.log_time = options.get_option(label="log_time")
 
     # FIXME: These are options, but also help process the data
     def draw_plot(self):
