@@ -282,7 +282,11 @@ class IVScatterDataProcessor(DataProcessorCore):
         voltage = self.data.get_data("voltage")
         current = self.data.get_data("current")
 
-        return iv_calc.split_forward_reverse(voltage, current)
+        # Throw error if the iv-curve cannot be split
+        try:
+            return iv_calc.split_forward_reverse(voltage, current)
+        except ValueError:
+            raise ObservableNotComputableError
 
     def elapsed_time(self, *args, **kwargs):
         # Get a reference timestamp from *args
