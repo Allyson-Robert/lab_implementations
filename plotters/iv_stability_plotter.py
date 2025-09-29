@@ -118,7 +118,7 @@ class IVStabilityPlotter(Plotter):
                               xaxis=dict(title=dict(standoff=10)),
                               yaxis=dict(title=dict(standoff=10)))
             counter += 1
-            if  self.export:
+            if self.export:
                 # gui FEATURE REQUEST: Get filename from gui
                 # FEATURE REQUEST: Filename might be useful
                 export_to_csv(
