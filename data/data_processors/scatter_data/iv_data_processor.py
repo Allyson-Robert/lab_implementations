@@ -62,11 +62,6 @@ class IVScatterDataProcessor(DataProcessorCore):
             except ValueError:
                 warnings.warn(f'Observable(s) {observable} could not be computed for file {self.get_data("label")}')
 
-    # CHECK: Deprecate?
-    def is_illuminated(self):
-        current = self.get_data("forward_current")
-        return {"units": None, "data": iv_calc.is_illuminated(current)}
-
     def get_voltage(self):
         """
         This will get called if the datareader does not provide voltage data.
