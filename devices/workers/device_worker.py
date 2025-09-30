@@ -1,6 +1,7 @@
-from abc import ABC, ABCMeta, abstractmethod
+from abc import ABC, abstractmethod
 from dataspec_manager.dataspec import DataSpec
 from PyQt5 import QtCore
+import uuid
 
 
 class WorkerMeta(type(ABC), type(QtCore.QObject)):
@@ -8,6 +9,10 @@ class WorkerMeta(type(ABC), type(QtCore.QObject)):
 
 
 class DeviceWorker(ABC, QtCore.QObject, metaclass=WorkerMeta):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.identifier = str(uuid.uuid4())[:4]
+
     @abstractmethod
     def set_data(self,  dataspec: DataSpec):
         pass
@@ -87,7 +92,8 @@ class DeviceWorkerCore(DeviceWorker):
         # Set the data
         self.set_data(self.dataspec)
 
-        # Grab the correct plot and execute it
+        # Grab the correct plot and execute it, including uuid in the title
+        title = f"{self.dataspec.get_name()} (run {self.identifier})"
         plot_type = getattr(self, self.plot_type)
-        plot_type(title=self.dataspec.get_name())
+        plot_type(title=title)
         self.finished.emit()
