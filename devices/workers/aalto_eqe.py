@@ -7,14 +7,15 @@ from analysis.plotters.histogram_plotter import HistogramPlotter
 
 class Aalto_EQE(DeviceWorkerCore):
 
-    def __init__(self, device, fileset, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, fileset, plot_type)
+        super().__init__(device, dataspec, plot_type)
 
         self.x_title = None
         self.y_title = None
         self.legend_title = None
         self.options = options
+        self.options.add_option(label="experiment_datetime", value=dataspec.get_experiment_date())
         self.data_processors = None
 
         self.set_data_type(AaltoEQEScatter)
