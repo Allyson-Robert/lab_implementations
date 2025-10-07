@@ -9,18 +9,27 @@ class AaltoEQEScatter(DataCore):
         super().__init__()
         self.raw_data = {
             "label": {"units": "N/A", "data": label},
-            "voltage": None,
-            "current": None,
+            "WL": None,
+            "EQ": None,
+            "DSig": None,
+            "MSig": None,
+            "Mcorr": None,
             "datetime": None,
         }
         self._allowed_observables = self.raw_data.keys()
 
     def read_file(self, filepath: str):
         data = read_csv(filepath)
-        if self.raw_data['voltage'] is None:
+        if self.raw_data['WL'] is None:
             self.raw_data['voltage'] = {"units": "$Voltage ~(V)$", "data": data[0]}
-        if self.raw_data['current'] is None:
+        if self.raw_data['EQ'] is None:
             self.raw_data['current'] = {"units": "$Current ~(I)$", "data": data[1]}
+        if self.raw_data['DSig'] is None:
+            self.raw_data['DSig'] = {"units": "$Current ~(I)$", "data": data[2]}
+        if self.raw_data['MSig'] is None:
+            self.raw_data['MSig'] = {"units": "$Current ~(I)$", "data": data[3]}
+        if self.raw_data['Mcorr'] is None:
+            self.raw_data['Mcorr'] = {"units": "$Current ~(I)$", "data": data[4]}
         if self.raw_data['datetime'] is None:
             self._get_datetime_from_filename(filepath)
 
