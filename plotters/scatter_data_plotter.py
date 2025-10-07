@@ -131,7 +131,7 @@ class ScatterDataPlotter(Plotter):
                 value = index
 
             # Check for colour or use discrete scale
-            if self.colours[lbl] is not None:
+            if self.colours is not None and lbl in self.colours:
                 current_colour = self.colours[lbl]
             else:
                 current_colour = get_colour(self.colorscale, value)
