@@ -12,7 +12,8 @@ class PlotterOptions:
         # Check option existance before returning
         if self.has_options(label):
             return self.options[label]
-        raise ValueError(f"Current PlotterOption instance does not contain {label} option")
+        else:
+            return None
 
     # Check whether the option exists
     def has_options(self, options_to_check):
