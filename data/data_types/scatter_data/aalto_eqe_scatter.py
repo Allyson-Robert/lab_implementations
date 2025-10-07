@@ -10,7 +10,7 @@ class AaltoEQEScatter(DataCore):
         self.raw_data = {
             "label": {"units": "N/A", "data": label},
             "WL": None,
-            "EQ": None,
+            "QE": None,
             "DSig": None,
             "MSig": None,
             "Mcorr": None,
@@ -18,12 +18,13 @@ class AaltoEQEScatter(DataCore):
         }
         self._allowed_observables = self.raw_data.keys()
 
+    # TODO: Add proper labels to the data, because this is just to get it to work
     def read_file(self, filepath: str):
         data = read_csv(filepath)
         if self.raw_data['WL'] is None:
-            self.raw_data['voltage'] = {"units": "$Voltage ~(V)$", "data": data[0]}
-        if self.raw_data['EQ'] is None:
-            self.raw_data['current'] = {"units": "$Current ~(I)$", "data": data[1]}
+            self.raw_data['WL'] = {"units": "$Voltage ~(V)$", "data": data[0]}
+        if self.raw_data['QE'] is None:
+            self.raw_data['QE'] = {"units": "$Current ~(I)$", "data": data[1]}
         if self.raw_data['DSig'] is None:
             self.raw_data['DSig'] = {"units": "$Current ~(I)$", "data": data[2]}
         if self.raw_data['MSig'] is None:
