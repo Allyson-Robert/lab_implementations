@@ -1,5 +1,5 @@
 from analysis.data.data_processors.scatter_data.scatter_data_processor import ScatterDataProcessor
-from analysis.data.data_types.scatter_data.generic_scatter import GenericScatterData
+from analysis.data.data_types.scatter_data.aalto_eqe_scatter import AaltoEQEScatter
 from analysis.devices.workers.device_worker import DeviceWorkerCore
 from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
 from analysis.plotters.histogram_plotter import HistogramPlotter
@@ -17,7 +17,7 @@ class Aalto_EQE(DeviceWorkerCore):
         self.options = options
         self.data_processors = None
 
-        self.set_data_type(GenericScatterData)
+        self.set_data_type(AaltoEQEScatter)
         self.set_processor_type(ScatterDataProcessor)
 
     def set_options(self, x_title: str, y_title: str, legend_title: str, *args, **kwargs):
