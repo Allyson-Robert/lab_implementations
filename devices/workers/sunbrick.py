@@ -12,13 +12,11 @@ class Sunbrick(DeviceWorkerCore):
          Relevant data types and processors are IVData and IVScatterDataProcessor.
     """
     def __init__(self, device, dataspec, plot_type, options):
-        super().__init__(device, dataspec, plot_type)
+        super().__init__(device, dataspec, plot_type, options)
 
         self.presentation = None
         self.time_evolved = None
         self.legend_title = None
-        self.options = options
-        self.options.add_option(label="experiment_datetime", value = dataspec.get_experiment_date())
         self.set_data_type(IVData)
         self.set_processor_type(IVScatterDataProcessor)
 

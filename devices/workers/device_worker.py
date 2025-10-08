@@ -37,12 +37,16 @@ class DeviceWorkerCore(DeviceWorker):
     finished = QtCore.pyqtSignal()
     progress = QtCore.pyqtSignal(int)
 
-    def __init__(self, device, dataspec, plot_type):
+    def __init__(self, device, dataspec, plot_type, options):
         super().__init__()
 
         self.device = device
         self.dataspec = dataspec
         self.plot_type = plot_type
+
+        self.options = options
+        self.options.add_option(label="experiment_datetime", value = dataspec.get_experiment_date())
+
 
         self.data_processors = None
 
@@ -60,6 +64,10 @@ class DeviceWorkerCore(DeviceWorker):
         # Initialise an empty dict and get the required filepaths
         self.data_processors = {}
         filepaths = dataspec.get_filepaths()
+
+        colours = dataspec.get_all_colours()
+        if colours is not None:
+            self.options.add_option(label="colours", value=colours)
 
         # Progress housekeeping
         nr_of_files = len(filepaths)

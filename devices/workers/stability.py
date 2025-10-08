@@ -8,14 +8,13 @@ from dataspec_manager.dataspec import DataSpec
 class Stability(DeviceWorkerCore):
     def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, dataspec, plot_type)
+        super().__init__(device, dataspec, plot_type, options)
 
         self.cell_area = None
         self.relative = None
         self.log_time = None
         self.export = None
         self.legend_title = None
-        self.options = options
         self.colours = None
 
         self.iv_stability_processors = None

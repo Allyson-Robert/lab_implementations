@@ -14,12 +14,11 @@ class IMO_Degradation(DeviceWorkerCore):
 
     def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, dataspec, plot_type)
+        super().__init__(device, dataspec, plot_type, options)
 
         self.presentation = None
         self.time_evolved = None
         self.legend_title = None
-        self.options = options
         self.set_data_type(IVData)
         self.set_processor_type(IVScatterDataProcessor)
 

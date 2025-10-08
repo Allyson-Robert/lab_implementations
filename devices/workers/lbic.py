@@ -7,15 +7,13 @@ import analysis.plotters as plt
 class LBIC(DeviceWorkerCore):
     def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
-        super().__init__(device, dataspec, plot_type)
+        super().__init__(device, dataspec, plot_type, options)
 
         self.upper_bound = None
         self.lower_bound = None
         self.legend_title = None
         self.profile_position = None
         self.enable_profiles = None
-
-        self.options = options
 
         self.iv_stability_processors = None
         self.set_data_type(LBICImage)
