@@ -25,7 +25,7 @@ class Aalto_EQE(DeviceWorkerCore):
         """
         Show the scatter plot
         """
-        plotter = ScatterDataPlotter(title, "WL", "QE")
+        plotter = ScatterDataPlotter(title, "wavelength", "efficiency")
         plotter.ready_plot(self.data_processors, self.options)
         plotter.set_axes_titles(self.options.get_option("x_title"), self.options.get_option("y_title"))
         plotter.draw_plot()
