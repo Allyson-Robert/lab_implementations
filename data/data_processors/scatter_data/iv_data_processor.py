@@ -165,6 +165,7 @@ class IVScatterDataProcessor(DataProcessorCore):
         return {"units": "Current (A)", "data": trimmed_current}
 
     def get_truncated_power(self) -> dict:
+        # Truncates power curve to between isc and voc
         isc = self.get_data("isc")
         voc = self.get_data("voc")
         voltage = self.get_data("forward_voltage")
@@ -196,7 +197,8 @@ class IVScatterDataProcessor(DataProcessorCore):
         try:
             isc = iv_calc.find_crossing(voltage, current)
             # CHECK: Is there any physical check that can be placed on Isc?
-            return {"units": "Current (A)", "data": abs(isc)}
+            return {"units": "Current (A)", "data": isc}
+
         except IndexError as ie:
             raise IscNotFoundError
 
@@ -217,9 +219,14 @@ class IVScatterDataProcessor(DataProcessorCore):
 
     def calculate_mpp_power(self) -> dict:
         power = self.get_data("truncated_power")
+
         if len(power) < 1:
             raise ObservableNotComputableError("Truncated power is empty")
-        return {"units": "Power (W)", "data": max(power)}
+
+        abs_power = [abs(p) for p in power]
+        max_index = max(range(len(abs_power)), key=abs_power.__getitem__)
+
+        return {"units": "Power (W)", "data": power[max_index]}
 
     def calculate_mpp_voltage(self) -> dict:
         max_power = self.get_data("mpp_power")
@@ -233,21 +240,23 @@ class IVScatterDataProcessor(DataProcessorCore):
         power = self.get_data("power")
         current = self.get_data("current")
 
-        return {"units": "Current (A)", "data": abs(current[power.index(max_power)])}
+        return {"units": "Current (A)", "data": current[power.index(max_power)]}
 
     def calculate_mpp_resistance(self) -> dict:
         mpp_current = self.get_data("mpp_current")
         mpp_voltage = self.get_data("mpp_voltage")
-        return {"units": "Resistance (\Omega)", "data": mpp_voltage/mpp_current}
+        return {"units": "Resistance (\Omega)", "data": abs(mpp_voltage/mpp_current)}
 
     def calculate_fill_factor(self) -> dict:
         voc = self.get_data("voc")
         isc = self.get_data("isc")
         max_power = self.get_data("mpp_power")
+
         try:
             ff = max_power/(voc * isc)
         except ZeroDivisionError:
             raise ObservableNotComputableError("Voc or Isc are too small throwing a div by zero error")
+
         if ff < 0.0 or 1.0 < ff:
             warnings.warn(f"Fill factor is {ff} and should be in the [0, 1] interval")
 
