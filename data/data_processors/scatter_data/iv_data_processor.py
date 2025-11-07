@@ -114,7 +114,7 @@ class IVScatterDataProcessor(DataProcessorCore):
         voltage = self.data.get_data("voltage")
         power = []
         for i, v in zip(current, voltage):
-            power.append(abs(i * v))
+            power.append(i * v)
 
         return {"units": "Power (W)", "data": power}
 
