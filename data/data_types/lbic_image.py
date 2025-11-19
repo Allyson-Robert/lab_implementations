@@ -10,6 +10,7 @@ class LBICImage(DataCore):
             "x_axis": None,
             "y_axis": None,
             "current": None,
+            "step_size": None
         }
         self._allowed_observables = self.raw_data.keys()
 
@@ -21,3 +22,5 @@ class LBICImage(DataCore):
             self.raw_data['y_axis'] = {"units": "Y-Position (mm)", "data": data[1]}
         if self.raw_data['current'] is None:
             self.raw_data['current'] = {"units": "Current (A)", "data": data[2]}
+        if self.raw_data['step_size'] is None:
+            self.raw_data['step_size'] = {'units': "Step Size (mm", 'data': data[3]}
