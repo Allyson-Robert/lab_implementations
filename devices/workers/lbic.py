@@ -49,6 +49,16 @@ class LBIC(DeviceWorkerCore):
         """
         Scatter plot of all measured intensities
         """
+        tlx = self.options.get_option('top_left_x')
+        tly = self.options.get_option('top_left_y')
+        brx = self.options.get_option('bottom_right_x')
+        bry = self.options.get_option('bottom_right_y')
+
+        if tlx == 0.0 and tly == 0.0 and brx == 0.0 and bry == 0.0:
+            self.options.add_option(label='source', value='full')
+        else:
+            self.options.add_option(label='source', value='area')
+
         plotter = plt.HistogramPlotter(title, "current_list")
         plotter.ready_plot(self.data_processors, self.options)
         plotter.draw_plot(**self.options.as_kwargs())
