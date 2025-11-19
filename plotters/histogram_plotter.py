@@ -29,12 +29,12 @@ class HistogramPlotter(Plotter):
         )
         self.titles_set = True
 
-    def draw_plot(self):
+    def draw_plot(self, *args, **kwargs):
         for lbl in self.data_processors:
             processor = self.data_processors[lbl]
 
             self.fig.add_trace(
-                go.Histogram(x=processor.get_data(self.x_observable))
+                go.Histogram(x=processor.get_data(self.x_observable, *args, **kwargs))
             )
 
         # Grab axis titles from last processor if they have not yet been externally set

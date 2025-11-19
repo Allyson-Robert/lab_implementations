@@ -50,7 +50,7 @@ class LBIC(DeviceWorkerCore):
         """
         plotter = plt.HistogramPlotter(title, "current_list")
         plotter.ready_plot(self.data_processors, self.options)
-        plotter.draw_plot()
+        plotter.draw_plot(**self.options.as_kwargs())
 
     def plot_horiz_profile(self, title):
         """
