@@ -38,6 +38,33 @@ class PlotterOptions:
             return_string += f"{key}: {self.options[key]} "
         return return_string
 
+    def as_kwargs(self, keys=None) -> dict:
+        """
+        Return a dict of options that can be passed as **kwargs.
+        """
+
+        # No filtering: return everything
+        if keys is None:
+            return dict(self.options)
+
+        # Normalise single string to list
+        if isinstance(keys, str):
+            keys = [keys]
+
+        # Sanity check
+        try:
+            iter(keys)
+        except TypeError:
+            raise TypeError("keys must be None, a string, or an iterable of strings")
+
+        # Check all keys
+        missing = [k for k in keys if k not in self.options]
+        if missing:
+            raise KeyError(f"Requested options not present: {missing}")
+
+        # Return kwarg dict
+        return {k: self.options[k] for k in keys}
+
     # def add_handler(self, label: str, handler: callable) -> bool:
     #     """
     #     Attach a custom handler for a specific option. This corresponds to a delegation of responsability
