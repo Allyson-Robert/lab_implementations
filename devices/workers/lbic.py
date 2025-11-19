@@ -1,11 +1,12 @@
 from analysis.data.data_processors.lbic_image_processor import LBICImageProcessor
 from analysis.devices.workers.device_worker import DeviceWorkerCore
+from analysis.plotters.plotter_options import PlotterOptions
 from analysis.data.data_types.lbic_image import LBICImage
 import analysis.plotters as plt
 
 
 class LBIC(DeviceWorkerCore):
-    def __init__(self, device, dataspec, plot_type, options):
+    def __init__(self, device, dataspec, plot_type, options: PlotterOptions):
         # super() delegates method calls to a parent
         super().__init__(device, dataspec, plot_type, options)
 
