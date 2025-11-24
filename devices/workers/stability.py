@@ -1,6 +1,6 @@
 from analysis.data.data_processors.scatter_data.iv_stability_data_processor import IVStabilityDataProcessor
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
-from analysis.devices.workers.device_worker import DeviceWorkerCore
+from contracts.device_worker import DeviceWorkerCore
 from analysis.plotters.iv_stability_plotter import IVStabilityPlotter
 from dataspec_manager.dataspec import DataSpec
 

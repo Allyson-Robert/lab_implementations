@@ -1,5 +1,5 @@
 from analysis.data.data_types.pds_data import PDSData
-from analysis.data.data_processors.data_processors import DataProcessorCore
+from contracts.data_processors import DataProcessorCore
 
 
 class PDSDataProcessor(DataProcessorCore):

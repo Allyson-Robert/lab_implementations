@@ -1,6 +1,6 @@
 from analysis.data.data_processors.lbic_image_processor import LBICImageProcessor
-from analysis.devices.workers.device_worker import DeviceWorkerCore
-from analysis.plotters.plotter_options import PlotterOptions
+from contracts.device_worker import DeviceWorkerCore
+from contracts.plotter_options import PlotterOptions
 from analysis.data.data_types.lbic_image import LBICImage
 import analysis.plotters as plt
 

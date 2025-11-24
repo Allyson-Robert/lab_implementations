@@ -1,4 +1,4 @@
-from analysis.data.data_types.data_types import DataCore
+from contracts.data_types import DataCore
 from utils.file_readers.read_pti_file import read_pti_file
 from datetime import datetime
 import re

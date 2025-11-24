@@ -1,6 +1,6 @@
-from analysis.data.data_processors.data_processors import DataProcessor
+from contracts.data_processors import DataProcessor
 from utils.plot_preppers.heatmap_prepper import heatmap_prepper, add_profiles
-from analysis.plotters.plotter import Plotter
+from contracts.plotter import Plotter
 import plotly.graph_objects as go
 
 

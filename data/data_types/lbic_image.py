@@ -1,4 +1,4 @@
-from analysis.data.data_types.data_types import DataCore
+from contracts.data_types import DataCore
 from utils.file_readers.read_lbic_from_json import read_lbic_from_json
 
 

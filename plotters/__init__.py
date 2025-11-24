@@ -1,4 +1,4 @@
-from .plotter import Plotter
+from contracts.plotter import Plotter
 from .heatmap_plotter import HeatmapPlotter
 from .histogram_plotter import HistogramPlotter
 from .scatter_data_plotter import ScatterDataPlotter

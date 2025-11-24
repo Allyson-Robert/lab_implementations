@@ -1,4 +1,4 @@
-from analysis.data.data_processors.data_processors import DataProcessorCore
+from contracts.data_processors import DataProcessorCore
 from analysis.data.data_types.scatter_data.iv_scatter import IVData
 import utils.calc.iv_calc as iv_calc
 from utils.calc.is_monotonic import is_monotonic
