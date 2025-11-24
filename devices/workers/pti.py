@@ -1,7 +1,7 @@
-from analysis.data.data_processors.scatter_data.fluorescence_data_processor import FluorescenceScatterDataProcessor
-from analysis.data.data_types.scatter_data.fluorescence_scatter import FluorescenceData
+from implementations.data.data_processors.scatter_data.fluorescence_data_processor import FluorescenceScatterDataProcessor
+from implementations.data.data_types.scatter_data.fluorescence_scatter import FluorescenceData
 from contracts.device_worker import DeviceWorkerCore
-from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
+from implementations.plotters.scatter_data_plotter import ScatterDataPlotter
 
 
 class PTI(DeviceWorkerCore):

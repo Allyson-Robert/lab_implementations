@@ -1,4 +1,4 @@
-from analysis.data.data_processors.scatter_data.iv_stability_data_processor import IVStabilityDataProcessor
+from implementations.data.data_processors.scatter_data.iv_stability_data_processor import IVStabilityDataProcessor
 from utils.plot_preppers.four_subplots_prepper import four_subplots_prepper
 from utils.plot_preppers.export_to_svg import get_svg_config
 from contracts.plotter_options import PlotterOptions

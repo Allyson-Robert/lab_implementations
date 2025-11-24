@@ -1,7 +1,7 @@
-from analysis.data.data_processors.scatter_data.ftir_data_processor import FTIRDataProcessor
-from analysis.data.data_types.scatter_data.ftir_scatter import FTIRData
+from implementations.data.data_processors.scatter_data.ftir_data_processor import FTIRDataProcessor
+from implementations.data.data_types.scatter_data.ftir_scatter import FTIRData
 from contracts.device_worker import DeviceWorkerCore
-from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
+from implementations.plotters.scatter_data_plotter import ScatterDataPlotter
 
 
 class FTIR(DeviceWorkerCore):

@@ -1,7 +1,7 @@
-from analysis.data.data_processors.scatter_data.scatter_data_processor import ScatterDataProcessor
-from analysis.data.data_types.scatter_data.aalto_eqe_scatter import AaltoEQEScatter
+from implementations.data.data_processors.scatter_data.scatter_data_processor import ScatterDataProcessor
+from implementations.data.data_types.scatter_data.aalto_eqe_scatter import AaltoEQEScatter
 from contracts.device_worker import DeviceWorkerCore
-from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
+from implementations.plotters.scatter_data_plotter import ScatterDataPlotter
 
 
 class Aalto_EQE(DeviceWorkerCore):

@@ -1,6 +1,6 @@
-from analysis.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
-from analysis.data.data_types.aalto_iv_data import AaltoIVData
-from analysis.devices.workers.sunbrick import Sunbrick
+from implementations.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
+from implementations.data.data_types.aalto_iv_data import AaltoIVData
+from implementations.devices.workers.sunbrick import Sunbrick
 from utils.custom_datetime import CustomDatetime
 import csv
 import os

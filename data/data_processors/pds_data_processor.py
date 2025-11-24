@@ -1,4 +1,4 @@
-from analysis.data.data_types.pds_data import PDSData
+from implementations.data.data_types.pds_data import PDSData
 from contracts.data_processors import DataProcessorCore
 
 

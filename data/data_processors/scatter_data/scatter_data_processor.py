@@ -1,5 +1,5 @@
 from contracts.data_processors import DataProcessorCore
-from analysis.data.data_types.scatter_data.generic_scatter import GenericScatterData
+from implementations.data.data_types.scatter_data.generic_scatter import GenericScatterData
 from utils.errors.errors import ObservableNotComputableError
 
 

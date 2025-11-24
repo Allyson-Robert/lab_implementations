@@ -1,5 +1,5 @@
 from contracts.data_processors import DataProcessorCore
-from analysis.data.data_types.scatter_data.ftir_scatter import FTIRData
+from implementations.data.data_types.scatter_data.ftir_scatter import FTIRData
 import warnings
 
 

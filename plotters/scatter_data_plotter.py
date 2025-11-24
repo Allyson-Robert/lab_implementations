@@ -1,12 +1,12 @@
 from utils.calc.datetime_diiference_to_hours import datetime_difference_to_hours
-from analysis.utils.create_custom_colormap import underlying_mechanism_cmap
+from implementations.utils.create_custom_colormap import underlying_mechanism_cmap
 from contracts.data_processors import DataProcessor
 from utils.plot_preppers.show_colourscale import show_colourscale
 from utils.plot_preppers.scatter_prep import scatter_prepper
 from utils.plot_preppers.export_to_svg import get_svg_config
 from contracts.plotter_options import PlotterOptions
 from contracts.plotter import Plotter
-from analysis.utils.get_colour import get_colour
+from implementations.utils.get_colour import get_colour
 import plotly.graph_objects as go
 import plotly.colors
 

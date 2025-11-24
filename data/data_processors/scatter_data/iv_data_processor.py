@@ -1,5 +1,5 @@
 from contracts.data_processors import DataProcessorCore
-from analysis.data.data_types.scatter_data.iv_scatter import IVData
+from implementations.data.data_types.scatter_data.iv_scatter import IVData
 import utils.calc.iv_calc as iv_calc
 from utils.calc.is_monotonic import is_monotonic
 from utils.errors.errors import VocNotFoundError, IscNotFoundError, ObservableNotComputableError

@@ -1,7 +1,7 @@
-from analysis.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
-from analysis.data.data_types.scatter_data.iv_scatter import IVData
+from implementations.data.data_processors.scatter_data.iv_data_processor import IVScatterDataProcessor
+from implementations.data.data_types.scatter_data.iv_scatter import IVData
 from contracts.device_worker import DeviceWorkerCore
-from analysis.plotters.scatter_data_plotter import ScatterDataPlotter
+from implementations.plotters.scatter_data_plotter import ScatterDataPlotter
 from utils.custom_datetime import CustomDatetime
 import json
 
