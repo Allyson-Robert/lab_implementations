@@ -1,5 +1,5 @@
 from implementations.data.data_types.scatter_data.iv_scatter import IVData
-from utils.file_readers.read_aalto_iv_csv import read_aalto_iv_csv
+from implementations.utils.file_readers import read_aalto_iv_csv
 import pandas as pd
 from datetime import datetime
 

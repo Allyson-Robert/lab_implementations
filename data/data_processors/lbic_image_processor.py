@@ -1,6 +1,6 @@
 from contracts.data_processors import DataProcessorCore
 from implementations.data.data_types.lbic_image import LBICImage
-from utils.calc.list_calc import flatten_matrix
+from implementations.utils.calc.list_calc import flatten_matrix
 import numpy as np
 
 

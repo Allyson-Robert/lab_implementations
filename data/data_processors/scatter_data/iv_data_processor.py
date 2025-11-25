@@ -1,7 +1,7 @@
 from contracts.data_processors import DataProcessorCore
 from implementations.data.data_types.scatter_data.iv_scatter import IVData
-import utils.calc.iv_calc as iv_calc
-from utils.calc.is_monotonic import is_monotonic
+import implementations.utils.calc.iv_calc as iv_calc
+from implementations.utils.calc.is_monotonic import is_monotonic
 from utils.errors.errors import VocNotFoundError, IscNotFoundError, ObservableNotComputableError
 import warnings
 
@@ -270,7 +270,7 @@ class IVScatterDataProcessor(DataProcessorCore):
     def calculate_shunt_resistance(self) -> dict:
         current = self.get_data("current")
         voltage = self.get_data("voltage")
-        return {"units": "Resistance (\Omega)", "data": 1/iv_calc.find_local_slope(current, voltage, 0)}
+        return {"units": "Resistance (\Omega)", "data": 1 / iv_calc.find_local_slope(current, voltage, 0)}
 
     def get_parameters(self) -> dict:
         return {"units": "N/A", "data": {

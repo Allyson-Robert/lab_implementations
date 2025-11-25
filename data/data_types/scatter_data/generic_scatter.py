@@ -1,5 +1,5 @@
 from contracts.data_types import DataCore
-from utils.file_readers.read_table_csv import read_csv
+from implementations.utils.file_readers import read_csv
 
 
 class GenericScatterData(DataCore):

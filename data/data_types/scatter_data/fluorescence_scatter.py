@@ -1,5 +1,5 @@
 from contracts.data_types import DataCore
-from utils.file_readers.read_pti_file import read_pti_file
+from implementations.utils.file_readers import read_pti_file
 from datetime import datetime
 import re
 import os

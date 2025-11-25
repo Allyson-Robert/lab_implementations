@@ -1,5 +1,5 @@
 from contracts.data_types import Data
-from utils.file_readers.read_pds_file import read_pds_file
+from implementations.utils.file_readers import read_pds_file
 
 
 class PDSData(Data):

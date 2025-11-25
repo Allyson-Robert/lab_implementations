@@ -1,5 +1,5 @@
 from contracts.data_types import DataCore
-from utils.file_readers.read_lbic_from_json import read_lbic_from_json
+from implementations.utils.file_readers import read_lbic_from_json
 
 
 class LBICImage(DataCore):
