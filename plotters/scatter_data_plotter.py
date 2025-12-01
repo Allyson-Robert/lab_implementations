@@ -7,6 +7,7 @@ from implementations.utils.plot_preppers import get_svg_config
 from contracts.plotter_options import PlotterOptions
 from contracts.plotter import Plotter
 from implementations.utils.get_colour import get_colour
+from implementations.utils.plotly_colour_helpers.get_plotly_colour import get_plotly_colour
 import plotly.graph_objects as go
 import plotly.colors
 
@@ -118,6 +119,11 @@ class ScatterDataPlotter(Plotter):
         # FEATURE REQUEST: Draw plots with errors
         for index, lbl in enumerate(self.data_processors):
             #FIXME: I should grab or compute the elapsed time here so I can use it
+
+            # Set line colour for current line
+            line = self.options.get_option("line")
+            line["color"] = get_plotly_colour(self.options.get_option("colourscale"), index/len(self.data_processors))
+            self.options.add_option("line", line)
 
             # Grab and plot data
             scatter = self.data_processors[lbl]
