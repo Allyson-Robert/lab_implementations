@@ -54,7 +54,6 @@ class ScatterDataPlotter(Plotter):
         self.data_processors = None
         self.experiment_time = None
         self.titles_set = False
-        self.sort_x_array = False
 
         # expected_options = ["x_title", "y_title", "legend_title", "presentation", "time_evolved"]
         # if options.has_options(expected_options):
@@ -124,8 +123,6 @@ class ScatterDataPlotter(Plotter):
         # if options.has_options('normalise'):
         #     self.y_observable = f"{options.get_option('normalise')}_normalised"
         #
-        # if options.has_options("sort_x_array"):
-        #     self.sort_x_array = True
         #
         # if options.has_options("vertical_gridlines"):
         #     self.fig.update_xaxes(
@@ -199,13 +196,13 @@ class ScatterDataPlotter(Plotter):
                 line=self.options.get_option("line")
             ))
 
-            # # Update layout to disable sorting if needed
-            # if self.sort_x_array:
-            #     self.fig.update_layout(
-            #         xaxis=dict(
-            #             range=scatter.get_data("range", *args, **kwargs),
-            #         )
-            #     )
+            # Update layout to disable sorting if needed
+            if self.options.get_option("reverse_x_axis"):
+                self.fig.update_layout(
+                    xaxis=dict(
+                        range=scatter.get_data("range", *args, **kwargs),
+                    )
+                )
 
         # Grab axis titles from observables if they have not yet been externally set
         if not self.titles_set:
