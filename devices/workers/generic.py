@@ -1,5 +1,5 @@
-from implementations.data.data_processors.scatter_data.scatter_data_processor import ScatterDataProcessor
-from implementations.data.data_types.scatter_data.generic_scatter import GenericScatterData
+from implementations.data.data_processors.scatter_data_processor import ScatterDataProcessor
+from implementations.data.data_types.generic_scatter import GenericScatterData
 from contracts.device_worker import DeviceWorkerCore
 from implementations.plotters.scatter_data_plotter import ScatterDataPlotter
 from implementations.plotters.histogram_plotter import HistogramPlotter
@@ -11,7 +11,6 @@ class Generic(DeviceWorkerCore):
     def __init__(self, device, dataspec, plot_type, options: PlotterOptions):
         # super() delegates method calls to a parent
         super().__init__(device, dataspec, plot_type, options)
-        raise NotImplementedError("Refactor underway, raising error to avoid confusion.")
 
         self.x_title = None
         self.y_title = None
