@@ -1,5 +1,4 @@
 from . import workers
-from . import functionality
 
 # IMO file types are currently not supported, same with PTI
 __all__ = [
