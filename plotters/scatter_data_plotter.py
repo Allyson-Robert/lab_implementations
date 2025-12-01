@@ -1,7 +1,7 @@
 from implementations.utils.calc.datetime_difference_to_hours import datetime_difference_to_hours
 # from implementations.utils.create_custom_colormap import underlying_mechanism_cmap
 from contracts.data_processors import DataProcessor
-# from implementations.utils.plotly_colour_helpers. import show_colourscale
+from implementations.utils.plot_preppers.show_colourscale import show_colourscale
 from implementations.utils.plot_preppers.scatter_prep import scatter_prepper
 from implementations.utils.plot_preppers.export_to_svg import get_svg_config
 from contracts.plotter_options import PlotterOptions
@@ -215,7 +215,7 @@ class ScatterDataPlotter(Plotter):
             )
 
         # Show a colourbar for time evolved data
-        # if self.time_evolved:
-        #     self.fig = show_colourscale(self.colorscale, self.fig)
+        if self.options.get_option("time_evolved"):
+            self.fig = show_colourscale(self.options.get_option("colourscale"), self.fig)
 
         self.fig.show(config=get_svg_config())
