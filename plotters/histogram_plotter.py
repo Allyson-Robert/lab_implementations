@@ -48,9 +48,9 @@ class HistogramPlotter(Plotter):
         self.data_processors = None
 
         # This is very similar to ScatterPlotter
-        expected_options = ["y_title", "legend_title", "presentation", "time_evolved"]
-        if options.has_options(expected_options):
-            self.options = options
+        # expected_options = ["y_title", "legend_title", "presentation", "time_evolved"]
+        # if options.has_options(expected_options):
+        self.options = options
         self.options.add_option(label="colourscale", value=plotly.colors.get_colorscale("Viridis"))
 
     def ready_plot(self, data_processors: dict[str, DataProcessor], options: PlotterOptions):
@@ -67,13 +67,13 @@ class HistogramPlotter(Plotter):
         )
         self.titles_set = True
 
-    def draw_plot(self):
+    def draw_plot(self, *args, **kwargs):
         for lbl in self.data_processors:
             processor = self.data_processors[lbl]
 
             self.fig.add_trace(
                 go.Histogram(
-                    x=processor.get_data(self.observable),
+                    x=processor.get_data(self.observable, *args, **kwargs),
                     name=processor.get_data("label")
                 )
             )
@@ -81,7 +81,7 @@ class HistogramPlotter(Plotter):
         # Grab axis titles from last processor if they have not yet been externally set
         if not self.titles_set:
             self.set_axes_titles(
-                processor.get_units(self.x_observable)
+                processor.get_units(self.observable)
             )
         self.fig.update_layout(
             yaxis_title="$Counts$",

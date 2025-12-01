@@ -4,5 +4,6 @@ from . import workers
 __all__ = [
     "Generic",
     "DW2000",
-    "Sunbrick"
+    "Sunbrick",
+    "LBIC"
 ]

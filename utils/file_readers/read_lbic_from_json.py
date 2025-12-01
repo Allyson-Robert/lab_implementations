@@ -1,7 +1,9 @@
 import json
 
+from contracts.file_readers import ReaderOutput
 
-def read_lbic_from_json(path: str) -> list:
+
+def read_lbic_from_json(path: str) -> ReaderOutput:
     with open(path, 'r') as f:
         data = json.load(f)
 
@@ -23,4 +25,4 @@ def read_lbic_from_json(path: str) -> list:
     y = [i * step_size for i in range(y_steps)]  # mm
     step_size = float(step_size)/1000.0 # mm
 
-    return [x, y, z, step_size]
+    return {'x': x, "y": y, "z": z, "metadata": step_size}
