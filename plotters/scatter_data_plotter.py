@@ -1,5 +1,5 @@
-from implementations.utils.calc import datetime_difference_to_hours
-from implementations.utils.create_custom_colormap import underlying_mechanism_cmap
+from implementations.utils.calc.datetime_difference_to_hours import datetime_difference_to_hours
+# from implementations.utils.create_custom_colormap import underlying_mechanism_cmap
 from contracts.data_processors import DataProcessor
 from implementations.utils.plot_preppers.show_colourscale import show_colourscale
 from implementations.utils.plot_preppers.scatter_prep import scatter_prepper
