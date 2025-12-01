@@ -10,11 +10,41 @@ from implementations.utils.get_colour import get_colour
 from implementations.utils.plotly_colour_helpers.get_plotly_colour import get_plotly_colour
 import plotly.graph_objects as go
 import plotly.colors
+from utils.logging import decorate_class_with_logging, DEBUG_PLOTTER
 
 
+@decorate_class_with_logging(log_level=DEBUG_PLOTTER)
 class ScatterDataPlotter(Plotter):
-    def __init__(self, title, x_observable: str, y_observable: str):
-        self.mode = None
+    """
+    ScatterDataPlotter
+    ==================
+
+    A Plotly-based line scatter plotter for generic x–y datasets. This class
+    implements the `Plotter` interface and draws one or more traces from
+    `DataProcessor` instances.
+
+    Overview
+    --------
+    `ScatterDataPlotter`:
+
+    - Plots a chosen x observable versus a chosen y observable
+    - Accepts a dictionary of `DataProcessor` objects keyed by label
+    - Uses `PlotterOptions` to set axis titles, legend title, and line
+      styling
+    - Supports a "presentation" mode with thicker lines
+    - Supports "time_evolved" plots by switching to a different colourscale
+
+    Each trace is assigned a colour from the configured colourscale based on
+    its index, and is plotted as a continuous line.
+
+    Usage Notes
+    -----------
+    Call `ready_plot` to prepare the figure and configure options, then
+    optionally call `set_axes_titles` to override axis labels. Finally,
+    call `draw_plot` to add all traces and display the figure using the SVG
+    export configuration.
+    """
+    def __init__(self, title, x_observable: str, y_observable: str, options: PlotterOptions):
         self.time_range = None
         self.title = title
         self.fig = go.Figure()
@@ -24,13 +54,17 @@ class ScatterDataPlotter(Plotter):
         self.data_processors = None
         self.time_evolved = None
         self.experiment_time = None
-
-        self.line = {"width": 1}
-        self.marker = {"size": 1}
         self.colorscale = plotly.colors.qualitative.Plotly
         self.colours = None
         self.titles_set = False
         self.sort_x_array = False
+
+        expected_options = ["x_title", "y_title", "legend_title", "presentation", "time_evolved"]
+        if options.has_options(expected_options):
+            self.options = options
+        self.options.add_option(label="colourscale", value=plotly.colors.get_colorscale("Viridis"))
+        self.options.add_option(label="line", value={"width": 1})
+        self.options.add_option(label="marker", value= {"size": 1})
 
     def ready_plot(self, data_processors: dict[str, DataProcessor], options: PlotterOptions):
         self.fig = scatter_prepper(self.fig)
@@ -52,17 +86,15 @@ class ScatterDataPlotter(Plotter):
         # Define data processors to use
         self.data_processors = data_processors
 
-        # # Define line properties
-        # if options.has_options("presentation") or options.has_options("time_evolved"):
-        #     self.line = dict(size = 1)
+        # Line should be thicker for presentations
+        if self.options.get_option("presentation"):
+            self.options.add_option(label="line", value={"width": 5})
+        else:
+            self.options.add_option(label="line", value={"width": 1})
 
-        # No longer works using the markers
-        self.mode = options.get_option("draw_mode")
-        if options.get_option("presentation"):
-            if "line" in self.mode:
-                self.line["width"] = 5
-            if "marker" in self.mode:
-                self.marker["size"] = 5
+        # Set colourscale for the continuous time evolved data
+        if self.options.get_option("time_evolved"):
+            self.options.update_option(label="colourscale", value=plotly.colors.get_colorscale("Magenta"))
 
         # Get the experiment time
         self.experiment_time = options.get_option("experiment_datetime")
@@ -152,10 +184,10 @@ class ScatterDataPlotter(Plotter):
                 y=scatter.get_data(self.y_observable, *args, **kwargs),
                 # Set the elapsed time as customdata for the colourbar
                 customdata=[datetime_difference_to_hours(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))],
-                mode=self.mode,
+                mode=self.options.get_option("mode"),
                 name=scatter.get_data('label'),
-                marker=self.marker,
-                line=self.line
+                marker=self.options.get_option("marker"),
+                line=self.options.get_option("line")
             ))
 
             # Update layout to disable sorting if needed
