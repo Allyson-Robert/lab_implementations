@@ -88,9 +88,9 @@ class ScatterDataPlotter(Plotter):
 
         # Line should be thicker for presentations
         if self.options.get_option("presentation"):
-            self.options.add_option(label="line", value={"width": 5})
+            self.options.update_option(label="line", value={"width": 5})
         else:
-            self.options.add_option(label="line", value={"width": 1})
+            self.options.update_option(label="line", value={"width": 1})
 
         # Set colourscale for the continuous time evolved data
         if self.options.get_option("time_evolved"):
@@ -155,7 +155,7 @@ class ScatterDataPlotter(Plotter):
             # Set line colour for current line
             line = self.options.get_option("line")
             line["color"] = get_plotly_colour(self.options.get_option("colourscale"), index/len(self.data_processors))
-            self.options.add_option("line", line)
+            self.options.update_option("line", line)
 
             # Grab and plot data
             scatter = self.data_processors[lbl]
