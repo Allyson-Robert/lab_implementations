@@ -5,6 +5,7 @@ __all__ = [
     "Generic",
     "DW2000",
     "Sunbrick",
+    "Stability",
     "LBIC",
     "FTIR"
 ]
