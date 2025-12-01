@@ -1,12 +1,12 @@
 from implementations.utils.calc.datetime_difference_to_hours import datetime_difference_to_hours
 # from implementations.utils.create_custom_colormap import underlying_mechanism_cmap
 from contracts.data_processors import DataProcessor
-from implementations.utils.plot_preppers.show_colourscale import show_colourscale
+# from implementations.utils.plotly_colour_helpers. import show_colourscale
 from implementations.utils.plot_preppers.scatter_prep import scatter_prepper
 from implementations.utils.plot_preppers.export_to_svg import get_svg_config
 from contracts.plotter_options import PlotterOptions
 from contracts.plotter import Plotter
-from implementations.utils.get_colour import get_colour
+# from implementations.utils.get_colour import get_colour
 from implementations.utils.plotly_colour_helpers.get_plotly_colour import get_plotly_colour
 import plotly.graph_objects as go
 import plotly.colors
@@ -99,46 +99,46 @@ class ScatterDataPlotter(Plotter):
         # Get the experiment time
         self.experiment_time = options.get_option("experiment_datetime")
 
-        if options.get_option("time_evolved"):
-            #self.colorscale = plotly.colors.get_colorscale("Magenta_r")
-            self.colorscale = underlying_mechanism_cmap
-            self.time_evolved = True
-
-            times = []
-            for index, lbl in enumerate(self.data_processors):
-                # FIXME: I should grab or compute the elapsed time here so I can use it
-
-                # Grab and plot data
-                scatter = self.data_processors[lbl]
-                times.append(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))
-            self.time_range = max(times)
+        # if options.get_option("time_evolved"):
+        #     #self.colorscale = plotly.colors.get_colorscale("Magenta_r")
+        #     self.colorscale = underlying_mechanism_cmap
+        #     self.time_evolved = True
+        #
+        #     times = []
+        #     for index, lbl in enumerate(self.data_processors):
+        #         # FIXME: I should grab or compute the elapsed time here so I can use it
+        #
+        #         # Grab and plot data
+        #         scatter = self.data_processors[lbl]
+        #         times.append(scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time))
+        #     self.time_range = max(times)
 
         # Process data if needed
-        if options.has_options('normalise'):
-            self.y_observable = f"{options.get_option('normalise')}_normalised"
-
-        if options.has_options("sort_x_array"):
-            self.sort_x_array = True
-
-        if options.has_options("vertical_gridlines"):
-            self.fig.update_xaxes(
-                showgrid=True,  # Enable major gridlines
-                gridcolor='lightgray',  # Color for major gridlines
-                gridwidth=1,  # Make major gridlines solid
-                griddash='solid',  # Solid major gridlines
-                layer="below traces",  # Ensure gridlines extend fully
-                minor=dict(
-                    showgrid=True,  # Enable minor gridlines
-                    gridcolor="lightblue",  # Color for minor gridlines
-                    gridwidth=0.5,  # Thinner minor gridlines
-                    griddash="dot",  # Make minor gridlines dotted
-                    nticks=10
-                ),
-            )
-
-        colours = options.get_option("colours")
-        if colours is not None:
-            self.colours = colours
+        # if options.has_options('normalise'):
+        #     self.y_observable = f"{options.get_option('normalise')}_normalised"
+        #
+        # if options.has_options("sort_x_array"):
+        #     self.sort_x_array = True
+        #
+        # if options.has_options("vertical_gridlines"):
+        #     self.fig.update_xaxes(
+        #         showgrid=True,  # Enable major gridlines
+        #         gridcolor='lightgray',  # Color for major gridlines
+        #         gridwidth=1,  # Make major gridlines solid
+        #         griddash='solid',  # Solid major gridlines
+        #         layer="below traces",  # Ensure gridlines extend fully
+        #         minor=dict(
+        #             showgrid=True,  # Enable minor gridlines
+        #             gridcolor="lightblue",  # Color for minor gridlines
+        #             gridwidth=0.5,  # Thinner minor gridlines
+        #             griddash="dot",  # Make minor gridlines dotted
+        #             nticks=10
+        #         ),
+        #     )
+        #
+        # colours = options.get_option("colours")
+        # if colours is not None:
+        #     self.colours = colours
 
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(
@@ -160,24 +160,24 @@ class ScatterDataPlotter(Plotter):
             # Grab and plot data
             scatter = self.data_processors[lbl]
 
-            # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataspec
-            if self.time_evolved is not None:
-                value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
-            else:
-                value = index
+            # # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataspec
+            # if self.time_evolved is not None:
+            #     value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
+            # else:
+            #     value = index
 
-            # Check for colour or use discrete scale
-            if self.colours is not None and lbl in self.colours:
-                current_colour = self.colours[lbl]
-            else:
-                current_colour = get_colour(self.colorscale, value)
+            # # Check for colour or use discrete scale
+            # if self.colours is not None and lbl in self.colours:
+            #     current_colour = self.colours[lbl]
+            # else:
+            #     current_colour = get_colour(self.colorscale, value)
 
-            # Apply to markers and lines as needed
-            if 'marker' in self.mode:
-                self.marker['color'] = current_colour
-                self.marker["colorscale"] = self.colorscale
-            if 'line' in self.mode:
-                self.marker['color'] = current_colour
+            # # Apply to markers and lines as needed
+            # if 'marker' in self.mode:
+            #     self.marker['color'] = current_colour
+            #     self.marker["colorscale"] = self.colorscale
+            # if 'line' in self.mode:
+            #     self.marker['color'] = current_colour
 
             self.fig.add_trace(go.Scatter(
                 x=scatter.get_data(self.x_observable, *args, **kwargs),
@@ -190,13 +190,13 @@ class ScatterDataPlotter(Plotter):
                 line=self.options.get_option("line")
             ))
 
-            # Update layout to disable sorting if needed
-            if self.sort_x_array:
-                self.fig.update_layout(
-                    xaxis=dict(
-                        range=scatter.get_data("range", *args, **kwargs),
-                    )
-                )
+            # # Update layout to disable sorting if needed
+            # if self.sort_x_array:
+            #     self.fig.update_layout(
+            #         xaxis=dict(
+            #             range=scatter.get_data("range", *args, **kwargs),
+            #         )
+            #     )
 
         # Grab axis titles from observables if they have not yet been externally set
         if not self.titles_set:
@@ -206,7 +206,7 @@ class ScatterDataPlotter(Plotter):
             )
 
         # Show a colourbar for time evolved data
-        if self.time_evolved:
-            self.fig = show_colourscale(self.colorscale, self.fig)
+        # if self.time_evolved:
+        #     self.fig = show_colourscale(self.colorscale, self.fig)
 
         self.fig.show(config=get_svg_config())
