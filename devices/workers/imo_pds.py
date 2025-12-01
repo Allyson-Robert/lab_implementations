@@ -8,6 +8,7 @@ class IMO_PDS(DeviceWorkerCore):
     def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
         super().__init__(device, dataspec, plot_type)
+        raise NotImplementedError("Refactor underway, raising error to avoid confusion.")
 
         self.normalise = None
         self.legend_title = None

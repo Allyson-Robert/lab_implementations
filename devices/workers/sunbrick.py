@@ -13,6 +13,7 @@ class Sunbrick(DeviceWorkerCore):
     """
     def __init__(self, device, dataspec, plot_type, options):
         super().__init__(device, dataspec, plot_type, options)
+        raise NotImplementedError("Refactor underway, raising error to avoid confusion.")
 
         self.presentation = None
         self.time_evolved = None

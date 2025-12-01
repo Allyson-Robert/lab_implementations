@@ -9,6 +9,7 @@ class FTIR(DeviceWorkerCore):
     def __init__(self, device, dataspec, plot_type, options):
         # super() delegates method calls to a parent
         super().__init__(device, dataspec, plot_type, options)
+        raise NotImplementedError("Refactor underway, raising error to avoid confusion.")
 
         self.x_title = None
         self.y_title = None

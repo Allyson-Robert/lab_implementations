@@ -12,6 +12,7 @@ class Aalto_IV(Sunbrick):
     """
     def __init__(self, device, fileset, plot_type, options):
         super().__init__(device, fileset, plot_type, options)
+        raise NotImplementedError("Refactor underway, raising error to avoid confusion.")
 
         self.presentation = None
         self.time_evolved = None
