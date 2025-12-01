@@ -12,11 +12,9 @@ class Sunbrick(DeviceWorkerCore):
          Implements the plotting function for the Sunbrick devices.
          Relevant data types and processors are IVData and IVScatterDataProcessor.
     """
-    def __init__(self, device, dataspec, plot_type, options: PlotterOptions):
-        super().__init__(device, dataspec, plot_type, options)
+    def __init__(self, device, dataset, plot_type, options: PlotterOptions):
+        super().__init__(device, dataset, plot_type, options)
 
-        self.presentation = None
-        self.time_evolved = None
         self.set_data_type(IVData)
         self.set_processor_type(IVScatterDataProcessor)
 
