@@ -107,7 +107,7 @@ def read_csv(path: str) -> ReaderOutput:
             StringIO("\n".join(effective_lines)),
             sep=None,                # trigger delimiter detection
             na_values=["NaN"],
-            engine="python",
+            engine="c",
             header=None,        # we handle header manually
         )
     except Exception:
