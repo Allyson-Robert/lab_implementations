@@ -3,7 +3,7 @@ from implementations.utils.calc.datetime_difference_to_hours import datetime_dif
 from contracts.data_processors import DataProcessor
 from implementations.utils.plot_preppers.show_colourscale import show_colourscale
 from implementations.utils.plot_preppers.scatter_prep import scatter_prepper
-from implementations.utils.plot_preppers import get_svg_config
+from implementations.utils.plot_preppers.export_to_svg import get_svg_config
 from contracts.plotter_options import PlotterOptions
 from contracts.plotter import Plotter
 from implementations.utils.get_colour import get_colour
