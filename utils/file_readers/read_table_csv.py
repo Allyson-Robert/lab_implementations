@@ -105,7 +105,7 @@ def read_csv(path: str) -> ReaderOutput:
     try:
         df = pd.read_csv(
             StringIO("\n".join(effective_lines)),
-            delim_whitespace=True,
+            sep=None,                # trigger delimiter detection
             na_values=["NaN"],
             engine="python",
             header=None,        # we handle header manually

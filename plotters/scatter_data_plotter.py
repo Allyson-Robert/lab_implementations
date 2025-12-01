@@ -59,9 +59,9 @@ class ScatterDataPlotter(Plotter):
         self.titles_set = False
         self.sort_x_array = False
 
-        expected_options = ["x_title", "y_title", "legend_title", "presentation", "time_evolved"]
-        if options.has_options(expected_options):
-            self.options = options
+        # expected_options = ["x_title", "y_title", "legend_title", "presentation", "time_evolved"]
+        # if options.has_options(expected_options):
+        self.options = options
         self.options.add_option(label="colourscale", value=plotly.colors.get_colorscale("Viridis"))
         self.options.add_option(label="line", value={"width": 1})
         self.options.add_option(label="marker", value= {"size": 1})
@@ -160,7 +160,7 @@ class ScatterDataPlotter(Plotter):
             # Grab and plot data
             scatter = self.data_processors[lbl]
 
-            # # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataspec
+            # # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataset
             # if self.time_evolved is not None:
             #     value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
             # else:
