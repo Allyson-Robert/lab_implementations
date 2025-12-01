@@ -2,5 +2,6 @@ from . import workers
 
 # IMO file types are currently not supported, same with PTI
 __all__ = [
-    "Generic"
+    "Generic",
+    "DW2000"
 ]
