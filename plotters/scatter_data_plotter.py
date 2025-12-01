@@ -52,19 +52,16 @@ class ScatterDataPlotter(Plotter):
         self.y_observable = y_observable
 
         self.data_processors = None
-        self.time_evolved = None
         self.experiment_time = None
-        self.colorscale = plotly.colors.qualitative.Plotly
-        self.colours = None
         self.titles_set = False
         self.sort_x_array = False
 
         # expected_options = ["x_title", "y_title", "legend_title", "presentation", "time_evolved"]
         # if options.has_options(expected_options):
         self.options = options
-        self.options.add_option(label="colourscale", value=plotly.colors.get_colorscale("Viridis"))
         self.options.add_option(label="line", value={"width": 1})
         self.options.add_option(label="marker", value= {"size": 1})
+        self.options.add_option(label='colourscale', value=plotly.colors.qualitative.Plotly)
 
     def ready_plot(self, data_processors: dict[str, DataProcessor], options: PlotterOptions):
         self.fig = scatter_prepper(self.fig)
@@ -72,9 +69,12 @@ class ScatterDataPlotter(Plotter):
             title={'text': self.title},
         )
 
+        # Get the experiment time
+        self.experiment_time = options.get_option("experiment_datetime")
+
         # If no mode is specified in options, assume lines only
-        if not options.has_options('draw_mode'):
-            options.add_option(label='draw_mode',value='lines')
+        if not options.has_options('mode'):
+            options.add_option(label='mode',value='lines')
 
         # Add legend if title is specified
         legend_title = options.get_option("legend_title")
@@ -92,18 +92,25 @@ class ScatterDataPlotter(Plotter):
         else:
             self.options.update_option(label="line", value={"width": 1})
 
-        # Set colourscale for the continuous time evolved data
+        # Set colourscale for the continuous time evolved data and grab elapsed times from data
         if self.options.get_option("time_evolved"):
             self.options.update_option(label="colourscale", value=plotly.colors.get_colorscale("Magenta"))
 
-        # Get the experiment time
-        self.experiment_time = options.get_option("experiment_datetime")
+            # Read the times from the files
+            times = []
+            for index, lbl in enumerate(self.data_processors):
+                current_processor = self.data_processors[lbl]
+                times.append(current_processor.get_data("elapsed_time", experiment_datetime=self.experiment_time))
+            self.options.add_option(label="time_range", value=max(times))
 
+        # TODO: Check
+        # Inverts the colourmap, this was done manually and needs to be handled better
         # if options.get_option("time_evolved"):
         #     #self.colorscale = plotly.colors.get_colorscale("Magenta_r")
         #     self.colorscale = underlying_mechanism_cmap
         #     self.time_evolved = True
         #
+        #     # Determine the time range for normalising the colour scale
         #     times = []
         #     for index, lbl in enumerate(self.data_processors):
         #         # FIXME: I should grab or compute the elapsed time here so I can use it
@@ -136,9 +143,6 @@ class ScatterDataPlotter(Plotter):
         #         ),
         #     )
         #
-        # colours = options.get_option("colours")
-        # if colours is not None:
-        #     self.colours = colours
 
     def set_axes_titles(self, x_title, y_title):
         self.fig.update_layout(
@@ -152,33 +156,38 @@ class ScatterDataPlotter(Plotter):
         for index, lbl in enumerate(self.data_processors):
             #FIXME: I should grab or compute the elapsed time here so I can use it
 
-            # Set line colour for current line
-            line = self.options.get_option("line")
-            line["color"] = get_plotly_colour(self.options.get_option("colourscale"), index/len(self.data_processors))
-            self.options.update_option("line", line)
-
             # Grab and plot data
             scatter = self.data_processors[lbl]
 
-            # # Set line colour for current line sequentially (discrete), according to time (continuous), or from dataset
-            # if self.time_evolved is not None:
-            #     value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.time_range
-            # else:
-            #     value = index
+            # Compute value for time evolved colour assignment, fall back to index
+            if self.options.get_option(label="time_evolved"):
+                try:
+                    value = scatter.get_data("elapsed_time", experiment_datetime=self.experiment_time) / self.options.get_option("time_range")
+                except TypeError as te:
+                    raise TypeError(f"Error when trying to compute percentage of elapsed time. {te}")
+            else:
+                value = index
 
-            # # Check for colour or use discrete scale
-            # if self.colours is not None and lbl in self.colours:
-            #     current_colour = self.colours[lbl]
-            # else:
-            #     current_colour = get_colour(self.colorscale, value)
+            # Check for assigned colour or use colourscale
+            colours = self.options.get_option("colours")
+            if lbl in colours and not None in colours.values():
+                current_colour = colours[lbl]
+            else:
+                current_colour = get_plotly_colour(self.options.get_option("colourscale"), value)
 
-            # # Apply to markers and lines as needed
-            # if 'marker' in self.mode:
-            #     self.marker['color'] = current_colour
-            #     self.marker["colorscale"] = self.colorscale
-            # if 'line' in self.mode:
-            #     self.marker['color'] = current_colour
+            # Apply to markers and lines as needed
+            mode = self.options.get_option("mode")
+            if 'marker' in mode:
+                marker = self.options.get_option("marker")
+                marker['color'] = current_colour
+                marker["colorscale"] = self.options.get_option("colourscale")
+                self.options.update_option(label="marker", value=marker)
+            if 'line' in mode:
+                line = self.options.get_option("line")
+                line['color'] = current_colour
+                self.options.update_option(label="line", value=line)
 
+            # Add the trace
             self.fig.add_trace(go.Scatter(
                 x=scatter.get_data(self.x_observable, *args, **kwargs),
                 y=scatter.get_data(self.y_observable, *args, **kwargs),
