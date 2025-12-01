@@ -17,16 +17,12 @@ class LBIC(DeviceWorkerCore):
 
         self.upper_bound = None
         self.lower_bound = None
-        self.legend_title = None
         self.profile_position = None
         self.enable_profiles = None
 
         self.iv_stability_processors = None #TODO: Heh?
         self.set_data_type(LBICImage)
         self.set_processor_type(LBICImageProcessor)
-
-    def set_options(self, legend_title: str, *args, **kwargs):
-        self.legend_title = legend_title
 
     def plot_image(self, title):
         """

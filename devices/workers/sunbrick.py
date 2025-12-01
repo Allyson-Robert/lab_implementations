@@ -17,12 +17,8 @@ class Sunbrick(DeviceWorkerCore):
 
         self.presentation = None
         self.time_evolved = None
-        self.legend_title = None
         self.set_data_type(IVData)
         self.set_processor_type(IVScatterDataProcessor)
-
-    def set_options(self, legend_title: str, *args, **kwargs):
-        self.legend_title = legend_title
 
     def plot_fulliv(self, title):
         plotter = ScatterDataPlotter(title, "voltage", "current", options=self.options)

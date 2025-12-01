@@ -11,12 +11,8 @@ class DW2000(DeviceWorkerCore):
         super().__init__(device, dataset, plot_type, options)
 
         self.presentation = None
-        self.legend_title = None
         self.set_data_type(AbsorbanceData)
         self.set_processor_type(AbsorbanceScatterDataProcessor)
-
-    def set_options(self, legend_title: str, *args, **kwargs):
-        self.legend_title = legend_title
 
     def normal_plot(self, title):
         plotter = ScatterDataPlotter(title, "wavelength", "absorbance", self.options)
