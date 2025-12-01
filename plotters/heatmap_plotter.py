@@ -3,8 +3,10 @@ from contracts.plotter_options import PlotterOptions
 from implementations.utils.plot_preppers.heatmap_prepper import heatmap_prepper, add_profiles
 from contracts.plotter import Plotter
 import plotly.graph_objects as go
+from utils.logging import decorate_class_with_logging, DEBUG_PLOTTER
 
 
+@decorate_class_with_logging(log_level=DEBUG_PLOTTER)
 class HeatmapPlotter(Plotter):
     def __init__(self, title, observable: str, options: PlotterOptions):
         self.color = None
