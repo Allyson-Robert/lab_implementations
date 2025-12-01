@@ -1,78 +1,143 @@
 import csv
-import pandas as pd
 from io import StringIO
+from typing import Dict, Any
+
+import pandas as pd
+from contracts.file_readers import ReaderOutput
 
 
-def read_csv(path, skip_lines=0, delimiter=None) -> list:
+def _apply_header_heuristic(df: pd.DataFrame) -> pd.DataFrame:
     """
-    Reads tabular measurement or CSV data.
+    Decide whether the first row is a header or data.
 
-    - Handles tab/space-separated files.
-    - Stops at 'end data' if present.
-    - Returns a list of columns (lists).
-    - If metadata exists after 'end data', it's appended as a dict.
+    - If the first row is all numeric (after comma→dot replace), we keep it as data
+      and assign synthetic column names: "0", "1", ...
+    - If there is at least one non-numeric cell, we treat the first row as header.
+
+    Returns a DataFrame with:
+        - proper column names (either from header row or "0","1",...)
+        - data rows only (header row removed if used as header)
+    """
+    if df.empty:
+        # No data at all; just name columns "0", "1", ...
+        df.columns = [str(i) for i in range(df.shape[1])]
+        return df
+
+    # Look at first row
+    first_row = df.iloc[0].astype(str).str.replace(",", ".")
+    numeric = pd.to_numeric(first_row, errors="coerce")
+
+    # If all values are numeric → treat as data (no header row)
+    if numeric.notna().all():
+        df.columns = [str(i) for i in range(df.shape[1])]
+        return df
+
+    # Otherwise: treat first row as header
+    df = df.iloc[1:].reset_index(drop=True)
+    df.columns = [str(v) for v in first_row]
+    return df
+
+
+def read_csv(path: str) -> ReaderOutput:
+    """
+    FileReaderFn-compatible CSV/table reader.
+
+    Behaviour:
+        - Excel (.xls/.xlsx):
+            * Read with header=None.
+            * Apply header heuristic:
+                - First row all numeric   -> column keys: "0", "1", ...
+                - Otherwise               -> first row used as header strings.
+        - Text files:
+            * Read full file as text.
+            * Case-insensitive 'end data' splits data vs metadata:
+                - Data before 'end data'
+                - Metadata after, parsed as "key: value"
+            * Data block parsed via pandas.read_csv with whitespace delimiter.
+            * On failure, fallback to csv.reader using the same data lines.
+        - Output:
+            * Each column under a string key (header-or-index).
+            * Metadata dict (if any) under key "meta".
     """
 
-    with open(path, 'r', encoding='utf-8') as f:
+    # -------- Excel handling --------
+    if path.lower().endswith((".xls", ".xlsx")):
+        # Read EVERYTHING as data; decide header ourselves.
+        df = pd.read_excel(path, header=None)
+        df = _apply_header_heuristic(df)
+
+        output: Dict[str, Any] = {}
+        for col in df.columns:
+            series = df[col].astype(str).str.replace(",", ".")
+            numeric = pd.to_numeric(series, errors="ignore")
+            output[str(col)] = numeric.tolist()
+
+        return output
+
+    # -------- Text file handling --------
+    with open(path, "r", encoding="utf-8") as f:
         content = f.read()
 
-    # --- Split into data and metadata parts ---
-    content_lower = content.lower()
-    meta_dict = {}
+    lower = content.lower()
+    marker = "end data"
+    meta_dict: Dict[str, str] = {}
 
-    if "end data" in content_lower:
-        data_part, meta_part = content.split("end data", 1)
-        lines = [line for line in data_part.splitlines() if line.strip()]
+    # Split into data and metadata (case-insensitive marker)
+    if marker in lower:
+        idx = lower.index(marker)
+        data_part = content[:idx]                    # preserve original case
+        meta_part = content[idx + len(marker):]      # preserve original case
 
-        # Parse metadata into dict
+        data_lines = [ln for ln in data_part.splitlines() if ln.strip()]
+
         for line in meta_part.splitlines():
-            if ':' in line:
-                key, value = line.split(':', 1)
+            if ":" in line:
+                key, value = line.split(":", 1)
                 meta_dict[key.strip()] = value.strip()
     else:
-        # No "end data" marker, just use whole file
-        lines = [line for line in content.splitlines() if line.strip()]
+        data_lines = [ln for ln in content.splitlines() if ln.strip()]
 
-    # --- Read data ---
+    # FileReaderFn(path) has no skip_lines argument, so we fix it at 0 here.
+    skip_lines = 0
+    effective_lines = data_lines[skip_lines:]
+
+    # -------- Try pandas first --------
     try:
         df = pd.read_csv(
-            StringIO("\n".join(lines)),
+            StringIO("\n".join(effective_lines)),
             delim_whitespace=True,
             na_values=["NaN"],
-            skiprows=skip_lines,
             engine="python",
+            header=None,        # we handle header manually
         )
     except Exception:
-        # Fallback: use csv.reader if pandas parsing fails
-        if delimiter is None:
-            with open(path) as csvfile:
-                sample = csvfile.read(2048)
-                try:
-                    dialect = csv.Sniffer().sniff(sample)
-                    delimiter = dialect.delimiter
-                except csv.Error:
-                    delimiter = ','
+        # -------- Fallback: csv.reader on same lines --------
+        text = "\n".join(effective_lines)
 
-        with open(path) as csvfile:
-            reader = csv.reader(csvfile, delimiter=delimiter)
-            for _ in range(skip_lines):
-                next(reader, None)
-            rows = [r for r in reader if len(r) > 0]
+        # Try to sniff delimiter on the data block
+        try:
+            sample = text[:2048]
+            dialect = csv.Sniffer().sniff(sample)
+            delimiter = dialect.delimiter
+        except csv.Error:
+            delimiter = ","
+
+        reader = csv.reader(StringIO(text), delimiter=delimiter)
+        rows = [row for row in reader if row]
         df = pd.DataFrame(rows)
 
-    # --- Clean and convert data ---
-    data_columns = []
+    # Apply header heuristic
+    df = _apply_header_heuristic(df)
+
+    # -------- Build ReaderOutput --------
+    output: Dict[str, Any] = {}
+
     for col in df.columns:
-        series = df[col]
-        try:
-            # Convert numeric strings safely
-            converted = pd.to_numeric(series.astype(str).str.replace(',', '.'), errors='ignore')
-        except Exception:
-            converted = series
-        data_columns.append(converted.tolist())
+        series = df[col].astype(str).str.replace(",", ".")
+        numeric = pd.to_numeric(series, errors="ignore")
+        output[str(col)] = numeric.tolist()
 
-    # --- Append metadata if any ---
     if meta_dict:
-        data_columns.append(meta_dict)
+        output["meta"] = meta_dict
 
-    return data_columns
+    return output
