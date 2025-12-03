@@ -1,4 +1,4 @@
-# X-LAB Plotting Manager — Analysis Implementations
+# X-LAB Plotting Manager — In-House Implementations
 
 This repository contains the **implementations** I use in my research at X-LAB  for reading data, processing measurements, and running device-specific plotting workflows.
 
@@ -33,7 +33,7 @@ python -m venv .venv
 source .venv/bin/activate       # Windows: .venv\Scripts\activate
 
 # Clone into /implementations and install requirements
-git clone https://github.com/Allyson-Robert/X-LAB_Plotting_Manager_Analysis implementations/
+git clone https://github.com/Allyson-Robert/lab_implementations implementations/
 pip install -r implementations/requirements-312.txt
 
 ```
