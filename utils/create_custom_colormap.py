@@ -1,4 +1,3 @@
-import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, to_hex
 
 
