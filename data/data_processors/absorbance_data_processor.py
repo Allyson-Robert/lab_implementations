@@ -14,7 +14,7 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
             "area_normalised": self.area_normalised,
             "value_normalised": self.value_normalised,
             "transmittance": self.compute_transmittance,
-            "cie-coordinates": self.compute_cie_coordinates,
+            "cie_coordinates": self.compute_cie_coordinates,
             "elapsed_time": self.elapsed_time
         }
 
@@ -58,7 +58,10 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
 
         return {"units": "$Transmittance ~(arb. unit)$", "data": transmittance}
 
-    def compute_cie_coordinates(self, *args, **kwargs):
+    def compute_cie_coordinates(self, selected_illuminant: None, *args, **kwargs):
+        if selected_illuminant is None:
+            raise ValueError("An illuminant must be selected to compute CIE coordinates.")
+
         # Compute CIE1931 colour coordinates from absorbance data
         import colour
         wavelengths = self.get_data("wavelength")
@@ -69,8 +72,7 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
             name="Sample Spectrum"
         )
 
-        warnings.warn("Absorbance Data Processor is assuming D65 illuminant for CIE coordinate computation.", UserWarning)
-        illuminant = colour.SDS_ILLUMINANTS["D65"].copy().align(spd.shape)
+        illuminant = colour.SDS_ILLUMINANTS[selected_illuminant].copy().align(spd.shape)
 
         stimulus = spd * illuminant
 
