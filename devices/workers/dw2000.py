@@ -3,6 +3,7 @@ from implementations.data.data_processors.absorbance_data_processor import Absor
 from implementations.data.data_types.absorbance_scatter import AbsorbanceData
 from contracts.device_worker import DeviceWorkerCore
 from implementations.plotters.scatter_data_plotter import ScatterDataPlotter
+from implementations.plotters.cie1931_plotter import CIE1931Plotter
 
 
 class DW2000(DeviceWorkerCore):
@@ -23,12 +24,20 @@ class DW2000(DeviceWorkerCore):
         """
             Deconvolves an UV-Vis spectrum into its component colours according to the CIE1931 standard.
         """
-        plotter = ScatterDataPlotter(title, "wavelength", "transmittance", self.options)
+        # Plot should be saved near the DataSet
+        self.options.add_option(label="save_location", value=self.dataset.get_location())
+
+        # Prepare plot
+        plotter = CIE1931Plotter(title)
         plotter.ready_plot(self.data_processors, self.options)
         plotter.draw_plot()
 
-        for dp in self.data_processors:
-            print(self.data_processors[dp].get_data("cie-coordinates"))
+        # Inform user
+        self.console_print.emit(f"CIE1931 plot saved as {title.replace(' ', '_')}.png", "result")
+
+        # for dp in self.data_processors:
+        #     coordinates = self.data_processors[dp].get_data("cie_coordinates", selected_illuminant=self.options.get_option("illuminant"))
+        #     self.console_print.emit(f"{dp} CIE Coordinates: {coordinates}", "result")
 
     def rainbow_plot(self, title, legend):
         # FEATURE REQUEST: Add a rainbow plotting thing for a single file
