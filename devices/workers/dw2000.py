@@ -19,6 +19,17 @@ class DW2000(DeviceWorkerCore):
         plotter.ready_plot(self.data_processors, self.options)
         plotter.draw_plot()
 
+    def colour_plot(self, title):
+        """
+            Deconvolves an UV-Vis spectrum into its component colours according to the CIE1931 standard.
+        """
+        plotter = ScatterDataPlotter(title, "wavelength", "transmittance", self.options)
+        plotter.ready_plot(self.data_processors, self.options)
+        plotter.draw_plot()
+
+        for dp in self.data_processors:
+            print(self.data_processors[dp].get_data("cie-coordinates"))
+
     def rainbow_plot(self, title, legend):
         # FEATURE REQUEST: Add a rainbow plotting thing for a single file
         raise NotImplementedError
