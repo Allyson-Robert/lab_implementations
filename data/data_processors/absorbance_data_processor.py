@@ -11,6 +11,7 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
             "max_normalised": self.max_normalised,
             "area_normalised": self.area_normalised,
             "value_normalised": self.value_normalised,
+            "transmittance": self.compute_transmittance,
             "elapsed_time": self.elapsed_time
         }
 
@@ -47,6 +48,12 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
         # Find nearest wavelength index and get corresponding absorbance
         # Normalise to this absorbance
         raise NotImplementedError
+
+    def compute_transmittance(self, *args, **kwargs):
+        absorbance = self.get_data("absorbance")  # Ensure absorbance data is loaded
+        transmittance = [10**(-a) for a in absorbance]
+
+        return {"units": "$Transmittance ~(arb. unit)$", "data": transmittance}
 
     def elapsed_time(self, *args, **kwargs):
         # Get a reference timestamp from *args
