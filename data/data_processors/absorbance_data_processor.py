@@ -12,6 +12,7 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
             "area_normalised": self.area_normalised,
             "value_normalised": self.value_normalised,
             "transmittance": self.compute_transmittance,
+            "cie-coordinates": self.compute_cie_coordinates,
             "elapsed_time": self.elapsed_time
         }
 
@@ -54,6 +55,33 @@ class AbsorbanceScatterDataProcessor(DataProcessorCore):
         transmittance = [10**(-a) for a in absorbance]
 
         return {"units": "$Transmittance ~(arb. unit)$", "data": transmittance}
+
+    def compute_cie_coordinates(self, *args, **kwargs):
+        # Compute CIE1931 colour coordinates from absorbance data
+        import colour
+        wavelengths = self.get_data("wavelength")
+        transmittance = self.get_data("transmittance")
+
+        spd = colour.SpectralDistribution(
+            data=dict(zip(wavelengths, transmittance)),
+            name="Sample Spectrum"
+        )
+
+        warnings.warn("Absorbance Data Processor is assuming D65 illuminant for CIE coordinate computation.", UserWarning)
+        illuminant = colour.SDS_ILLUMINANTS["D65"].copy().align(spd.shape)
+
+        stimulus = spd * illuminant
+
+        xyz = colour.sd_to_XYZ(
+            stimulus,
+            method="Integration",
+            cmfs=colour.MSDS_CMFS["CIE 1931 2 Degree Standard Observer"],
+            illuminant=illuminant
+        )
+
+        xy = colour.XYZ_to_xy(xyz / max(xyz))
+
+        return {"units": "$CIE ~1931 ~Coordinates ~(x,y)$", "data": xy}
 
     def elapsed_time(self, *args, **kwargs):
         # Get a reference timestamp from *args
