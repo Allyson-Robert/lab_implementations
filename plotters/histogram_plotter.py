@@ -78,6 +78,11 @@ class HistogramPlotter(Plotter):
                 )
             )
 
+        # Overlay both histograms
+        self.fig.update_layout(barmode='overlay')
+        # Reduce opacity to see both histograms
+        self.fig.update_traces(opacity=0.75)
+
         # Grab axis titles from last processor if they have not yet been externally set
         if not self.titles_set:
             self.set_axes_titles(

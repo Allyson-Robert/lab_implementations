@@ -4,8 +4,6 @@ import plotly.graph_objects as go
 def heatmap_prepper(fig: go.Figure) -> go.Figure:
     fig.update_layout(
         yaxis_scaleanchor="x",
-        width=660,
-        height=600,
         font=dict(
             family="Open Sans",
             size=18,
@@ -24,6 +22,12 @@ def heatmap_prepper(fig: go.Figure) -> go.Figure:
 
     return fig
 
+def resize_heatmap(fig: go.Figure, width: int, height: int) -> go.Figure:
+    fig.update_layout(
+        width=width,
+        height=height
+    )
+    return fig
 
 def add_profiles(fig: go.Figure) -> go.Figure:
     fig.update_yaxes(

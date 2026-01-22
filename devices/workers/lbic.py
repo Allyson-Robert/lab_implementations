@@ -24,27 +24,45 @@ class LBIC(DeviceWorkerCore):
         self.set_data_type(LBICImage)
         self.set_processor_type(LBICImageProcessor)
 
-    def plot_image(self, title):
-        """
-        Heatmap/Image plot of the measured intensities at each position
-        """
-        plotter = HeatmapPlotter(title, observable="current", options=self.options)
-        plotter.ready_plot(self.data_processors, self.options)
-
-        # Ranges must be converted from GUI units (uA) to SI units (A)
-        zrange = [self.options.get_option('lower_bound')/ 1000000, self.options.get_option('upper_bound')/ 1000000]
-        plotter.set_options(zrange=zrange, profiles=self.options.get_option('enable_profiles'))
+    def plot_raw_image(self, title):
+        self.options.add_option(label="scaling", value="scaled")
+        plotter = self._heatmap(title, observable='current', x='x_axis', y='y_axis', c='Plasma')
         plotter.draw_plot()
 
-    def plot_3d(self, title):
-        """
-        Surface plot of the measured intensities at each position
-        """
-        raise NotImplementedError
-        plotter = SurfacePlotter(title)
-        plotter.ready_plot(self.data_processors, self.legend_title)
-        plotter.set_options(zrange=[self.lower_bound, self.upper_bound])
+    def plot_scaled_image(self, title):
+        self.options.add_option(label="scaling", value="fixed")
+        plotter = self._heatmap(title, observable='current', x='x_axis', y='y_axis', c='Plasma')
         plotter.draw_plot()
+
+    def plot_filtered_image(self, title):
+        self.options.add_option(label="scaling", value="fixed")
+        plotter = self._heatmap(title, observable='filtered_current', x='x_axis', y='y_axis', c='Plasma')
+        plotter.draw_plot()
+
+    def plot_raw_freqs(self, title):
+        self.options.add_option(label="scaling", value="scaled")
+        plotter = self._heatmap(title, observable='frequency', x='kx_axis', y='ky_axis', c='Inferno')
+        plotter.draw_plot()
+
+    def plot_scaled_freqs(self, title):
+        self.options.add_option(label="scaling", value="fixed")
+        plotter = self._heatmap(title, observable='frequency', x='kx_axis', y='ky_axis', c='Inferno')
+        plotter.draw_plot()
+
+    def plot_filtered_freqs(self, title):
+        self.options.add_option(label="scaling", value="fixed")
+        plotter = self._heatmap(title, observable='filtered_frequency', x='kx_axis', y='ky_axis', c='Inferno')
+        plotter.draw_plot()
+
+    # def plot_3d(self, title):
+    #     """
+    #     Surface plot of the measured intensities at each position
+    #     """
+    #     raise NotImplementedError
+    #     plotter = SurfacePlotter(title)
+    #     plotter.ready_plot(self.data_processors, self.legend_title)
+    #     plotter.set_options(zrange=[self.lower_bound, self.upper_bound])
+    #     plotter.draw_plot()
 
     def plot_intensities(self, title):
         """
@@ -66,26 +84,98 @@ class LBIC(DeviceWorkerCore):
         plotter.ready_plot(self.data_processors, self.options)
         plotter.draw_plot(**self.options.as_kwargs())
 
-    def plot_horiz_profile(self, title):
+    def decompose_currents(self, title):
         """
-        Scatter plot of the measured intensities along a horizontal profile
+        Decompose the measured currents into Gaussian components to identify different populations. These populations
+        are likely to correspond to different photoelectrical conversion properties in the sample.
+
+        In the case of photovoltaic photographs this will hopefully detect features in the applied image or even
+        regions with higher concentration of an alternate/degraded dye. This is expected to fail if the dye response
+        does not sufficiently separate or if opacity values are too close to eachother leading to overlapping current
+        distributions.
         """
-        raise NotImplementedError
-        plotter = ScatterDataPlotter(title, "x_axis", "horizontal_profile")
+
+        # Image size is currently fixe
+        # Note to self: add option to choose between scaled and raw
+        self.options.add_option(label="scaling", value="fixed")
+
+        # This is a real image, so the axes are physical
+        self.options.add_option(label='x_axis', value='x_axis')
+        self.options.add_option(label='y_axis', value='y_axis')
+
+        # We are showing categorical data here, so use appropriate colourmap
+        self.options.add_option(label="colour", value="Plotly3")
+        self.options.add_option(label="zrange", value=[0, 6])
+
+        # Unleash the kraken, I mean plotter
+        plotter = HeatmapPlotter(title, observable="decomposed_currents", options=self.options)
         plotter.ready_plot(self.data_processors, self.options)
-        # FIXME: plotter.draw_plot(y_position=self.profile_position)
+
         plotter.draw_plot()
 
-    def plot_vert_profile(self, title):
+    def cluster_images(self, title):
         """
-        Scatter plot of the measured intensities along a vertical profile
-        """
-        raise NotImplementedError
+        Cluster the measured currents into regions with similar photoelectrical conversion properties.
 
-    def plot_diagonal_profile(self, title):
+        In the case of photovoltaic photographs this will hopefully detect features in the applied image or even
+        regions with higher concentration of an alternate/degraded dye. This is expected to fail if the dye response
+        does not sufficiently separate or if opacity values are too close to eachother leading to overlapping current
+        distributions.
         """
-        Scatter plot of the measured intensities along a diagonal profile.
+
+        # Image size is currently fixe
+        # Note to self: add option to choose between scaled and raw
+        self.options.add_option(label="scaling", value="fixed")
+
+        # This is a real image, so the axes are physical
+        self.options.add_option(label='x_axis', value='x_axis')
+        self.options.add_option(label='y_axis', value='y_axis')
+
+        # We are showing categorical data here, so use appropriate colourmap
+        self.options.add_option(label="colour", value="Plotly3")
+        self.options.add_option(label="zrange", value=[0, 6])
+
+        # Unleash the kraken, I mean plotter
+        plotter = HeatmapPlotter(title, observable="cluster_currents", options=self.options)
+        plotter.ready_plot(self.data_processors, self.options)
+
+        plotter.draw_plot()
+
+    # def plot_horiz_profile(self, title):
+    #     """
+    #     Scatter plot of the measured intensities along a horizontal profile
+    #     """
+    #     raise NotImplementedError
+    #     plotter = ScatterDataPlotter(title, "x_axis", "horizontal_profile")
+    #     plotter.ready_plot(self.data_processors, self.options)
+    #     # FIXME: plotter.draw_plot(y_position=self.profile_position)
+    #     plotter.draw_plot()
+    #
+    # def plot_vert_profile(self, title):
+    #     """
+    #     Scatter plot of the measured intensities along a vertical profile
+    #     """
+    #     raise NotImplementedError
+    #
+    # def plot_diagonal_profile(self, title):
+    #     """
+    #     Scatter plot of the measured intensities along a diagonal profile.
+    #     """
+    #     raise NotImplementedError
+
+    def _heatmap(self, title, observable, x, y, c):
         """
-        raise NotImplementedError
+            This helper function prepared the heatmap generically, the plot functions only need to pass a few parameters
+        """
+        self.options.add_option(label='x_axis', value=x)
+        self.options.add_option(label='y_axis', value=y)
 
+        # Ranges must be converted from GUI units (uA) to SI units (A)
+        zrange = [self.options.get_option('lower_bound')/ 1000000, self.options.get_option('upper_bound')/ 1000000]
+        self.options.add_option(label="zrange", value=zrange)
+        self.options.add_option(label="colour", value=c)
 
+        plotter = HeatmapPlotter(title, observable=observable, options=self.options)
+        plotter.ready_plot(self.data_processors, self.options)
+
+        return plotter

@@ -11,6 +11,12 @@ class LBICImageProcessor(DataProcessorCore):
         self.data = lbic_image
         self._processing_functions = {
             "current_list": self.flatten_currents,
+            "filtered_current": self.get_filtered_currents,
+            "frequency": self.get_frequencies,
+            "filtered_frequency": self.get_filtered_frequencies,
+            "cluster_currents": self.get_cluster_image,
+            "kx_axis": self.get_kx_axis,
+            "ky_axis": self.get_ky_axis,
             "horizontal_profile": self.get_horizontal_profile,
             "vertical_profile": self.get_vertical_profile,
             "diagonal_profile": self.get_diagonal_profile,
@@ -78,6 +84,59 @@ class LBICImageProcessor(DataProcessorCore):
         #     currents_in_area.append(current_row)
         currents_in_area = [current_row[top_left_x_index:bottom_right_x_index+1] for current_row in currents[top_left_y_index:bottom_right_y_index+1]]
         return {"units": "$Current ~(A)$", "data": currents_in_area}
+
+    def get_filtered_currents(self, *args, **kwargs):
+        masked_frequencies = self.get_data("filtered_frequency")
+        filtered_currents = np.fft.ifft2(np.fft.ifftshift(masked_frequencies))
+        return {"units": "$Current ~(A)$", "data": np.abs(filtered_currents)}
+
+    def get_frequencies(self, *args, **kwargs):
+        import numpy as np
+        currents = np.asarray(self.get_data("current"))
+
+        # Shift the currents down to have zero mean
+        currents -= np.mean(currents)
+
+        # Apply a windowing function to reduce edge effects
+        wy = np.hanning(currents.shape[0])[:, None]
+        wx = np.hanning(currents.shape[1])[None, :]
+        currents = currents * (wy * wx)
+
+        # Remove any linear trend to minimize spectral leakage
+        currents -= np.mean(currents, axis=1, keepdims=True)
+
+        # Compute the 2D FFT and center it before returning absolute values
+        fft_output = np.fft.fftshift(np.fft.fft2(currents))
+
+        return {"units": "$Frequency ~(1/mm)$", "data": np.abs(fft_output)}
+
+    def get_filtered_frequencies(self, *args, **kwargs):
+        kx = self.get_data("kx_axis")
+        ky = self.get_data("ky_axis")
+        freqs = self.get_data("frequency")
+        mask = build_lbic_notch_mask(kx=kx, ky=ky)
+
+        peak_replaced = (1-mask)*freqs
+        return {"units": "$Frequency ~(1/mm)$", "data": mask*freqs}
+
+    def get_kx_axis(self, *args, **kwargs):
+        return self.get_frequency_axes(axis="x_axis", *args, **kwargs)
+
+    def get_ky_axis(self, *args, **kwargs):
+        return self.get_frequency_axes(axis="y_axis", *args, **kwargs)
+
+    def get_frequency_axes(self, axis="x_axis", *args, **kwargs):
+        import numpy as np
+        import re
+
+        axis_data = self.get_data(axis)
+        axis_units = re.search(r'\((.*?)\)', self.get_units(axis)).group(1)
+
+        step_size = self.get_data("step_size")
+        frequency = np.fft.fftfreq(len(axis_data), d=step_size)
+        shifted_frequency = np.fft.fftshift(frequency)
+
+        return {"units": f"$Frequency ~(1/{axis_units})$", "data": shifted_frequency}
 
     def get_vertical_profile(self, *args, **kwargs):
         raise NotImplementedError
