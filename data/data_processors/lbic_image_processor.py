@@ -1,6 +1,8 @@
 from contracts.data_processors import DataProcessorCore
 from implementations.data.data_types.lbic_image import LBICImage
+from implementations.utils.calc.lbic.plot_histogram_with_gaussians import plot_histogram_with_gaussians
 from implementations.utils.calc.list_calc import flatten_matrix
+from implementations.utils.calc.lbic.current_peak_assignment import *
 import numpy as np
 
 
