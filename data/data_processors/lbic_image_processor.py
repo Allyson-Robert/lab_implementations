@@ -12,6 +12,7 @@ class LBICImageProcessor(DataProcessorCore):
         self._processing_functions = {
             "current_list": self.flatten_currents,
             "filtered_current": self.get_filtered_currents,
+            "decomposed_currents": self.get_decomposed_currents,
             "frequency": self.get_frequencies,
             "filtered_frequency": self.get_filtered_frequencies,
             "cluster_currents": self.get_cluster_image,
@@ -118,6 +119,45 @@ class LBICImageProcessor(DataProcessorCore):
 
         peak_replaced = (1-mask)*freqs
         return {"units": "$Frequency ~(1/mm)$", "data": mask*freqs}
+
+    def get_decomposed_currents(self, *args, **kwargs):
+        # Filter the currents histogram to remove background and outliers
+        currents = self.get_data("current_list", source="full")
+        histogram, bin_centers, bin_edges = compute_histogram(currents, bins=30000)
+        filtered_histogram, filtered_bin_centers = filter_histogram_background(histogram, bin_centers)
+
+        # Fit Gaussians to the filtered histogram and assign currents to the best Gaussian peak
+        gaussians = fit_gaussians_to_histogram(filtered_histogram, filtered_bin_centers, max_components=6)
+
+        # Visually check the histogram decomposition
+        plot_histogram_with_gaussians(histogram, bin_centers, gaussians)
+
+        # Label the image pixels according to their assigned Gaussian component
+        sigma_cutoff = 3.0
+        labels = assign_currents_to_gaussians(currents, gaussians, sigma_cutoff=sigma_cutoff)
+        labelled_image = label_image_by_gaussians(image=self.get_data("current"), gaussians=gaussians, sigma_cutoff=sigma_cutoff)
+
+        return {"units": "$Current ~(A)$", "data": labelled_image}
+
+    def get_cluster_image(self, *args, **kwargs):
+        from implementations.utils.calc.lbic.lbic_region_clustering import cluster_lbic_regions
+
+        currents = np.asarray(self.get_data("current"))
+        x_coords = np.asarray(self.get_data("x_axis"))
+        y_coords = np.asarray(self.get_data("y_axis"))
+
+        labelled_image, _ = cluster_lbic_regions(
+            image=currents,
+            x_coords=x_coords,
+            y_coords=y_coords,
+            method="dbscan",
+            n_regions=5,
+            bins=100,
+            w_xy=1.0,
+            w_i=0.3,
+        )
+
+        return {"units": "$Region~Label$", "data": labelled_image}
 
     def get_kx_axis(self, *args, **kwargs):
         return self.get_frequency_axes(axis="x_axis", *args, **kwargs)
