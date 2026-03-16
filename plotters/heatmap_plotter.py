@@ -4,6 +4,7 @@ from implementations.utils.plot_preppers.heatmap_prepper import heatmap_prepper,
 from contracts.plotter import Plotter
 import plotly.graph_objects as go
 from utils.logging import decorate_class_with_logging, DEBUG_PLOTTER
+from implementations.utils.plot_preppers.export_to_svg import get_svg_config
 
 
 @decorate_class_with_logging(log_level=DEBUG_PLOTTER)
@@ -13,7 +14,7 @@ class HeatmapPlotter(Plotter):
         self.options = options
         self.observable=observable
 
-        # If options do not already contain zrange, zauto and colour, set defaults
+        # If options do not already contain zrange, zauto, set defaults
         try:
             self.options.get_option("zrange")
         except KeyError:
@@ -24,11 +25,6 @@ class HeatmapPlotter(Plotter):
         except KeyError:
             self.options.add_option(label="zauto", value=True)
 
-        try:
-            self.options.get_option("colour")
-        except KeyError:
-            self.options.add_option(label="colour", value='turbid')
-
         self.title = title
         self.image_processor = None
         self.fig = go.Figure()
@@ -36,8 +32,10 @@ class HeatmapPlotter(Plotter):
     def ready_plot(self, processor: dict[str, DataProcessor], options: PlotterOptions):
         # Prepare a generic heatmap figure layout
         self.fig = heatmap_prepper(self.fig)
+        titletext = f'{self.title} {options.get_option("legend_title")}'
+        print(titletext)
         self.fig.update_layout(
-            title={'text': self.title},
+            title={'text': titletext},
             legend_title=options.get_option("legend_title"),
         )
 
@@ -99,7 +97,7 @@ class HeatmapPlotter(Plotter):
                 zauto=self.options.get_option("zauto"),
                 zmin=selected_zrange[0],
                 zmax=selected_zrange[1],
-                colorscale=self.options.get_option("colour"),
+                colorscale=self.options.get_option("colour_scale"),
                 # reversescale=True,
                 colorbar=dict(title=processor.get_units("current")),
                 # hovertemplate won't work with units as currently defined
@@ -108,4 +106,5 @@ class HeatmapPlotter(Plotter):
         )
 
         # Display the figure
+        # self.fig.show(config=get_svg_config())
         self.fig.show()

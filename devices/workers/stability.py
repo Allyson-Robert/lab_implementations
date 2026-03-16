@@ -1,5 +1,6 @@
 from contracts.plotter_options import PlotterOptions
 from implementations.data.data_processors.iv_stability_data_processor import IVStabilityDataProcessor
+from implementations.data.data_processors.grouped_iv_stability_data_processor import GroupedIVStabilityDataProcessor
 from implementations.data.data_types.iv_scatter import IVData
 from contracts.device_worker import DeviceWorkerCore
 from implementations.plotters.iv_stability_plotter import IVStabilityPlotter
@@ -19,6 +20,7 @@ class Stability(DeviceWorkerCore):
         self.colours = None
 
         self.iv_stability_processors = None
+        self.group_processors = None
 
     def set_data(self, dataset: DataSet):
         if not dataset.get_structure_type() == "dirlabelled":
@@ -41,6 +43,7 @@ class Stability(DeviceWorkerCore):
                 iv_data.read_file(filepaths[solar_cell][iv_curve])
                 processors_list.append(iv_data)
 
+            # Label stability processors by cell label
             self.iv_stability_processors[solar_cell] = IVStabilityDataProcessor(processors_list, start_date)
 
             # Emit progress signal
@@ -51,10 +54,67 @@ class Stability(DeviceWorkerCore):
         self.colours = dataset.get_all_colours()
         self.options.add_option(label="colours", value=self.colours)
 
+        # Default to isc, voc, mpp_power, and fill_factor
+        self.options.add_option(label="time", value="time_differences")
+        self.options.add_option(label="isc", value="isc")
+        self.options.add_option(label="voc", value="voc")
+        self.options.add_option(label="mpp_power", value="mpp_power")
+        self.options.add_option(label="fill_factor", value="fill_factor")
+
     def plot_four(self, title):
         plotter = IVStabilityPlotter(title)
         plotter.ready_plot(self.iv_stability_processors, self.options)
         plotter.draw_plot()
+
+    def plot_grouped_four(self, title):
+        # Reorganise the processors into a dict[str, GroupedIVStabilityDataProcessor]
+        self.group_processors = self._group_ivstabilitydataprocessors()
+
+        # Overwrite default isc, voc, mpp_power, and fill_factor to collect mean and ci
+        self.options.update_option(label="time", value="time_grid")
+        self.options.add_option(label="draw ci", value=False)
+
+        # If colours are defined, use first of each group
+        if self.colours is not None:
+            group_colours = {}
+            for group in self.group_processors:
+                for cell in self.group_processors[group].iv_stab_procs:
+                    # Check if the cell has an assigned colour, if so use it for the group and break
+                    if cell in self.colours and self.colours[cell] is not None:
+                        group_colours[group] = self.colours[cell]
+                        break
+            # Add the group colours to options (overwriting any cell-level colours)
+            self.options.update_option(label="colours", value=group_colours)
+
+        # Call le plotter
+        plotter = IVStabilityPlotter(title)
+        plotter.ready_plot(self.group_processors, self.options)
+        plotter.draw_plot()
+
+    def _group_ivstabilitydataprocessors(self) -> dict[str, GroupedIVStabilityDataProcessor]:
+        # Get group labels from dataset (sample label - sample group)
+        group_mapping = self.dataset.get_groups()
+        groups = set(group_mapping.values())
+
+        # Prepare the proper data structure for the GroupedIVStabilityDataProcessor Dict[str, Dict[str, IVStabilityDataProcessor]]
+        group_processors = {}
+        for group in groups:
+            group_processors[group] = {}
+
+        # Group the IVStabilityDataProcessors
+        for cell in self.iv_stability_processors:
+            print(f"Processing cell: {cell}")
+            cell_group = group_mapping[cell]
+            group_processors[cell_group][cell] = self.iv_stability_processors[cell]
+
+        # Replace the lists of IVStabilityDataProcessors with GroupedIVStabilityDataProcessors
+        start_date = self.dataset.get_experiment_date()
+        for group in group_processors:
+            print(f"Creating GroupedIVStabilityDataProcessor for group: {group}")
+            group_processors[group] = GroupedIVStabilityDataProcessor(group, group_processors[group], start_date)
+
+        return group_processors
+
 
     def plot_isc(self, title):
         raise NotImplementedError

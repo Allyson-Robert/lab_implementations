@@ -19,7 +19,7 @@
      <x>0</x>
      <y>0</y>
      <width>321</width>
-     <height>151</height>
+     <height>182</height>
     </rect>
    </property>
    <layout class="QVBoxLayout" name="lbicLayout">
@@ -59,6 +59,67 @@
       </item>
       <item>
        <spacer name="horizontalSpacer_2">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QCheckBox" name="lbicPosCurrCheckBox_2">
+        <property name="text">
+         <string>Positive Currents</string>
+        </property>
+        <property name="alias" stdset="0">
+         <string>positive_currents</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <layout class="QHBoxLayout" name="horizontalLayout_6">
+      <item>
+       <widget class="QLabel" name="cScaleLabel">
+        <property name="text">
+         <string>Image Colourscale</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QComboBox" name="cScaleComboBox">
+        <property name="alias" stdset="0">
+         <string>colour_scale</string>
+        </property>
+        <item>
+         <property name="text">
+          <string>Magma</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Plasma</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Plotly3</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Viridis</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item>
+       <spacer name="horizontalSpacer_5">
         <property name="orientation">
          <enum>Qt::Horizontal</enum>
         </property>

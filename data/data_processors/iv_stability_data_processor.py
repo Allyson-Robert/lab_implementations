@@ -20,7 +20,6 @@ class IVStabilityDataProcessor(DataProcessor):
 
         # Keep track of the function required to gather the data for the following observables
         self._processing_functions = {
-            "time_differences": self.get_time_differences,
             "isc": self.get_time_evolved,
             "voc": self.get_time_evolved,
             "mpp_power": self.get_time_evolved,
@@ -36,7 +35,7 @@ class IVStabilityDataProcessor(DataProcessor):
             self.processed_data[key] = None
 
         # Keep track of problematic data
-        self.problematic_processor = []
+        self.problematic_processor = set()
 
         # Hold devices start time
         self.start_time = start_time
@@ -61,46 +60,48 @@ class IVStabilityDataProcessor(DataProcessor):
         return [processor.get_data("label") for processor in rejected_processors]
 
     def get_data(self, observable: str, *args, **kwargs):
-        # Compute processed data if needed
-        if observable in self.processed_data.keys():
-            if self.processed_data[observable] is None:
-                try:
-                    self.processed_data[observable] = self._processing_functions[observable](observable)
-                except ValueError as ve:
-                    raise ObservableNotComputableError from ve
-            return self.processed_data[observable]['data']
-        else:
-            raise ValueError(f"IVScatterDataProcessor does not contain {observable} data")
+        if observable not in self.processed_data:
+            raise ValueError(f"IVStabilityDataProcessor does not contain {observable} data")
 
-    def get_units(self, observable: str) -> str:
-        # Return raw data
-        if observable in self.processed_data.keys():
-            return self.processed_data[observable]['units']
-        else:
-            raise ValueError(f"IVScatterDataProcessor does not contain {observable} data")
+        if self.processed_data[observable] is None:
+            # no try/except here
+            self.processed_data[observable] = self._processing_functions[observable](observable)
+
+        return self.processed_data[observable]["data"]
+
+    def get_units(self, observable: str, *args, **kwargs) -> str:
+        # Trigger get_data to ensure data is computed and units are available
+        if self.processed_data[observable] is None:
+            self.get_data(observable)
+        return self.processed_data[observable]['units']
 
     # FIXME: Type hint using TypedDict https://peps.python.org/pep-0589/
     def get_time_evolved(self, observable: str):
         measurements = []
+        times = []
         units = ""
         for processor in self.processors:
             # Ignore processors
             if processor in self.problematic_processor:
+                warnings.warn(f"Skipping processor {processor.get_data('label')} following previous ObservableNotComputable error")
                 continue
 
             try:
-                measurements.append(processor.get_data(observable))
+                # Try getting them first
+                new_time = self._datetime_to_timediff(processor.get_data("datetime"))
+                new_meas = processor.get_data(observable)
                 units = processor.get_units(observable)
+
+                # Only add if both succeed
+                times.append(new_time)
+                measurements.append(new_meas)
             except ObservableNotComputableError:
                 # Flag processor as problematic
-                self.problematic_processor.append(processor)
+                self.problematic_processor.add(processor)
                 warnings.warn(f'Observable {observable} could not be computed for file {processor.get_data("label")} and processor {processor}')
 
-        return {"units": units, "data": measurements}
+        assert len(times) == len(measurements)
+        return {"units": units, "data": (times, measurements)}
 
-    def get_time_differences(self, *args, **kwargs) -> dict:
-        # Ignore *args, **kwargs, only needed to remain compatible with get_data
-        datetime_list = self.get_time_evolved("datetime")["data"]
-        time_diff_list = [(dt - self.start_time).total_seconds()/3600 for dt in datetime_list]
-
-        return {"units": "Elapsed time (hrs)", "data": time_diff_list}
+    def _datetime_to_timediff(self, dt: datetime, *args, **kwargs):
+        return (dt - self.start_time).total_seconds()/3600

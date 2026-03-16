@@ -20,38 +20,40 @@ class LBIC(DeviceWorkerCore):
         self.profile_position = None
         self.enable_profiles = None
 
+        self.options = options
+
         self.iv_stability_processors = None #TODO: Heh?
         self.set_data_type(LBICImage)
         self.set_processor_type(LBICImageProcessor)
 
     def plot_raw_image(self, title):
         self.options.add_option(label="scaling", value="scaled")
-        plotter = self._heatmap(title, observable='current', x='x_axis', y='y_axis', c='Plasma')
+        plotter = self._heatmap(title, observable=self._current_sign(), x='x_axis', y='y_axis')
         plotter.draw_plot()
 
     def plot_scaled_image(self, title):
         self.options.add_option(label="scaling", value="fixed")
-        plotter = self._heatmap(title, observable='current', x='x_axis', y='y_axis', c='Plasma')
+        plotter = self._heatmap(title, observable=self._current_sign(), x='x_axis', y='y_axis')
         plotter.draw_plot()
 
     def plot_filtered_image(self, title):
         self.options.add_option(label="scaling", value="fixed")
-        plotter = self._heatmap(title, observable='filtered_current', x='x_axis', y='y_axis', c='Plasma')
+        plotter = self._heatmap(title, observable='filtered_current', x='x_axis', y='y_axis')
         plotter.draw_plot()
 
     def plot_raw_freqs(self, title):
         self.options.add_option(label="scaling", value="scaled")
-        plotter = self._heatmap(title, observable='frequency', x='kx_axis', y='ky_axis', c='Inferno')
+        plotter = self._heatmap(title, observable='frequency', x='kx_axis', y='ky_axis')
         plotter.draw_plot()
 
     def plot_scaled_freqs(self, title):
         self.options.add_option(label="scaling", value="fixed")
-        plotter = self._heatmap(title, observable='frequency', x='kx_axis', y='ky_axis', c='Inferno')
+        plotter = self._heatmap(title, observable='frequency', x='kx_axis', y='ky_axis')
         plotter.draw_plot()
 
     def plot_filtered_freqs(self, title):
         self.options.add_option(label="scaling", value="fixed")
-        plotter = self._heatmap(title, observable='filtered_frequency', x='kx_axis', y='ky_axis', c='Inferno')
+        plotter = self._heatmap(title, observable='filtered_frequency', x='kx_axis', y='ky_axis')
         plotter.draw_plot()
 
     # def plot_3d(self, title):
@@ -80,7 +82,7 @@ class LBIC(DeviceWorkerCore):
         else:
             self.options.add_option(label='source', value='area')
 
-        plotter = HistogramPlotter(title, "current_list", options=self.options)
+        plotter = HistogramPlotter(title, f"{self._current_sign()}_list", options=self.options)
         plotter.ready_plot(self.data_processors, self.options)
         plotter.draw_plot(**self.options.as_kwargs())
 
@@ -104,7 +106,6 @@ class LBIC(DeviceWorkerCore):
         self.options.add_option(label='y_axis', value='y_axis')
 
         # We are showing categorical data here, so use appropriate colourmap
-        self.options.add_option(label="colour", value="Plotly3")
         self.options.add_option(label="zrange", value=[0, 6])
 
         # Unleash the kraken, I mean plotter
@@ -132,7 +133,7 @@ class LBIC(DeviceWorkerCore):
         self.options.add_option(label='y_axis', value='y_axis')
 
         # We are showing categorical data here, so use appropriate colourmap
-        self.options.add_option(label="colour", value="Plotly3")
+        self.options.update_option(label="colour_scale", value="Plotly3")
         self.options.add_option(label="zrange", value=[0, 6])
 
         # Unleash the kraken, I mean plotter
@@ -163,7 +164,7 @@ class LBIC(DeviceWorkerCore):
     #     """
     #     raise NotImplementedError
 
-    def _heatmap(self, title, observable, x, y, c):
+    def _heatmap(self, title, observable, x, y):
         """
             This helper function prepared the heatmap generically, the plot functions only need to pass a few parameters
         """
@@ -173,9 +174,18 @@ class LBIC(DeviceWorkerCore):
         # Ranges must be converted from GUI units (uA) to SI units (A)
         zrange = [self.options.get_option('lower_bound')/ 1000000, self.options.get_option('upper_bound')/ 1000000]
         self.options.add_option(label="zrange", value=zrange)
-        self.options.add_option(label="colour", value=c)
+
+        # Get the label from the dataset (very naughty, fix)
+        image_name = list(self.dataset.get_labels())[0] # Assumes, hopefully correctly, that heatmaps ALWAYS only contain 1 DS
+        self.options.update_option(label="legend_title", value=image_name)
 
         plotter = HeatmapPlotter(title, observable=observable, options=self.options)
         plotter.ready_plot(self.data_processors, self.options)
 
         return plotter
+
+    def _current_sign(self):
+        if self.options.get_option("positive_currents"):
+            return 'positive_current'
+        else:
+            return 'current'

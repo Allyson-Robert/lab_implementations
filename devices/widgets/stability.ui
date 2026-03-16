@@ -19,7 +19,7 @@
      <x>0</x>
      <y>0</y>
      <width>321</width>
-     <height>151</height>
+     <height>164</height>
     </rect>
    </property>
    <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -106,6 +106,12 @@
         </property>
         <property name="suffix">
          <string>W/m^2</string>
+        </property>
+        <property name="decimals">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <double>10000.000000000000000</double>
         </property>
         <property name="alias" stdset="0">
          <string>irradiance</string>

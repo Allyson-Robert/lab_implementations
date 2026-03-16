@@ -14,6 +14,8 @@ class LBICImageProcessor(DataProcessorCore):
         self.data = lbic_image
         self._processing_functions = {
             "current_list": self.flatten_currents,
+            "positive_current": self.get_positive_current,
+            "positive_current_list": self.flatten_positive_current,
             "filtered_current": self.get_filtered_currents,
             "decomposed_currents": self.get_decomposed_currents,
             "frequency": self.get_frequencies,
@@ -63,6 +65,19 @@ class LBICImageProcessor(DataProcessorCore):
             raise ValueError("LBIC Processor: No currents were found in data")
 
         return {"units": "$Current (A)$", "data": data}
+
+    def get_positive_current(self, *args, **kwargs):
+        currents = self.get_data("current")
+        return {"units": "$Current ~(A)$", "data": np.abs(currents)}
+
+    def flatten_positive_current(self, *args, **kwargs):
+        currents = self.get_data("positive_current")
+        try:
+            data = flatten_matrix(np.abs(currents))
+        except ValueError:
+            raise ValueError("LBIC Processor: No currents were found in data")
+
+        return {"units": "$Current ~(A)$", "data": data}
 
     def get_horizontal_profile(self, y_position: float = 0.0, *args, **kwargs):
         profile_index = np.abs([yval - y_position for yval in self.get_data("y_axis")]).argmin()

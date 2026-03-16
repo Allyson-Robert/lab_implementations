@@ -48,10 +48,9 @@ class HistogramPlotter(Plotter):
         self.data_processors = None
 
         # This is very similar to ScatterPlotter
-        # expected_options = ["y_title", "legend_title", "presentation", "time_evolved"]
-        # if options.has_options(expected_options):
         self.options = options
-        self.options.add_option(label="colourscale", value=plotly.colors.get_colorscale("Viridis"))
+        if not self.options.has_options("colours") or self.options.get_option("colours") is None:
+            self.options.add_option(label="colours", value=plotly.colors.get_colorscale("Viridis"))
 
     def ready_plot(self, data_processors: dict[str, DataProcessor], options: PlotterOptions):
         self.fig = scatter_prepper(self.fig)
@@ -70,11 +69,14 @@ class HistogramPlotter(Plotter):
     def draw_plot(self, *args, **kwargs):
         for lbl in self.data_processors:
             processor = self.data_processors[lbl]
+            data = processor.get_data(self.observable, *args, **kwargs)
+            colour = self.options.get_option(label="colours")[lbl]
 
             self.fig.add_trace(
                 go.Histogram(
                     x=processor.get_data(self.observable, *args, **kwargs),
-                    name=processor.get_data("label")
+                    name=processor.get_data("label"),
+                    marker_color=colour,
                 )
             )
 
